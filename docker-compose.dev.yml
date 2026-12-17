@@ -1,0 +1,40 @@
+services:
+  upm_climb_db:
+    container_name: upm_climb_db
+    build:
+      context: ./docker/db
+    image: upm-climb-postgres:18.7-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DATABASE_NAME}
+      POSTGRES_USER: ${DATABASE_USER}
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    ports:
+      - '127.0.0.1:5442:5432'
+    networks:
+      - upm_climb_network
+
+  upm_climb_pgadmin:
+    container_name: upm_climb_pgadmin
+    image: dpage/pgadmin4
+    restart: unless-stopped
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL:?Set PGADMIN_DEFAULT_EMAIL in .env}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD:?Set PGADMIN_DEFAULT_PASSWORD in .env}
+      PGADMIN_LISTEN_PORT: '81'
+    ports:
+      - '127.0.0.1:5050:81'
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    networks:
+      - upm_climb_network
+
+networks:
+  upm_climb_network:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  pgadmin_data:
