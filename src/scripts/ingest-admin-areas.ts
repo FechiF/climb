@@ -1,6 +1,6 @@
 import { getPayload } from 'payload'
-import config from '../payload.config'
-import { ingestAdminAreas } from '../plugins/ph-admin-areas'
+import config from '../src/payload.config'
+import { ingestAdminAreas } from '../src/plugins/ph-admin-areas'
 
 async function main() {
   const payload = await getPayload({ config })

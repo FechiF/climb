@@ -67,11 +67,11 @@ export interface Config {
   };
   blocks: {};
   collections: {
+    mountains: Mountain;
     routes: Route;
     waypoints: Waypoint;
-    'gpx-files': GpxFile;
-    mountains: Mountain;
     contacts: Contact;
+    'gpx-files': GpxFile;
     pages: Page;
     posts: Post;
     media: Media;
@@ -88,19 +88,19 @@ export interface Config {
     'payload-migrations': PayloadMigration;
   };
   collectionsJoins: {
-    routes: {
-      waypoints: 'waypoints';
-    };
     mountains: {
       routes: 'routes';
     };
+    routes: {
+      waypoints: 'waypoints';
+    };
   };
   collectionsSelect: {
+    mountains: MountainsSelect<false> | MountainsSelect<true>;
     routes: RoutesSelect<false> | RoutesSelect<true>;
     waypoints: WaypointsSelect<false> | WaypointsSelect<true>;
-    'gpx-files': GpxFilesSelect<false> | GpxFilesSelect<true>;
-    mountains: MountainsSelect<false> | MountainsSelect<true>;
     contacts: ContactsSelect<false> | ContactsSelect<true>;
+    'gpx-files': GpxFilesSelect<false> | GpxFilesSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
     posts: PostsSelect<false> | PostsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
@@ -160,6 +160,94 @@ export interface UserAuthOperations {
   unlock: {
     email: string;
     password: string;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "mountains".
+ */
+export interface Mountain {
+  id: number;
+  name: string;
+  /**
+   * Leave blank to generate from the name.
+   */
+  slug?: string | null;
+  /**
+   * Other spellings or names, including those used in old climb reports.
+   */
+  aliases?:
+    | {
+        name: string;
+        id?: string | null;
+      }[]
+    | null;
+  elevationMasl?: number | null;
+  /**
+   * @minItems 2
+   * @maxItems 2
+   */
+  summit?: [number, number] | null;
+  description?: string | null;
+  photos?: (number | Media)[] | null;
+  routes?: {
+    docs?: (number | Route)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  provenance?: {
+    sourceType?: ('historical-report' | 'member-observation' | 'official' | 'field-survey' | 'other') | null;
+    /**
+     * Report date and row number, URL or document. Do not put email addresses or phone numbers here.
+     */
+    sourceRef?: string | null;
+    /**
+     * When it was actually seen.
+     */
+    observedOn?: string | null;
+    /**
+     * Blank means unverified.
+     */
+    verifiedOn?: string | null;
+    verifiedBy?: (number | null) | User;
+  };
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "media".
+ */
+export interface Media {
+  id: number;
+  alt: string;
+  credit?: string | null;
+  takenOn?: string | null;
+  /**
+   * Visible to editors and admins only.
+   */
+  restricted?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+  sizes?: {
+    thumbnail?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
   };
 }
 /**
@@ -241,124 +329,6 @@ export interface Route {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "mountains".
- */
-export interface Mountain {
-  id: number;
-  name: string;
-  /**
-   * Leave blank to generate from the name.
-   */
-  slug?: string | null;
-  /**
-   * Other spellings or names, including those used in old climb reports.
-   */
-  aliases?:
-    | {
-        name: string;
-        id?: string | null;
-      }[]
-    | null;
-  province?: string | null;
-  region?: string | null;
-  elevationMasl?: number | null;
-  /**
-   * @minItems 2
-   * @maxItems 2
-   */
-  summit?: [number, number] | null;
-  description?: string | null;
-  photos?: (number | Media)[] | null;
-  routes?: {
-    docs?: (number | Route)[];
-    hasNextPage?: boolean;
-    totalDocs?: number;
-  };
-  provenance?: {
-    sourceType?: ('historical-report' | 'member-observation' | 'official' | 'field-survey' | 'other') | null;
-    /**
-     * Report date and row number, URL or document. Do not put email addresses or phone numbers here.
-     */
-    sourceRef?: string | null;
-    /**
-     * When it was actually seen.
-     */
-    observedOn?: string | null;
-    /**
-     * Blank means unverified.
-     */
-    verifiedOn?: string | null;
-    verifiedBy?: (number | null) | User;
-  };
-  updatedAt: string;
-  createdAt: string;
-  _status?: ('draft' | 'published') | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "media".
- */
-export interface Media {
-  id: number;
-  alt: string;
-  credit?: string | null;
-  takenOn?: string | null;
-  /**
-   * Visible to editors and admins only.
-   */
-  restricted?: boolean | null;
-  updatedAt: string;
-  createdAt: string;
-  url?: string | null;
-  thumbnailURL?: string | null;
-  filename?: string | null;
-  mimeType?: string | null;
-  filesize?: number | null;
-  width?: number | null;
-  height?: number | null;
-  focalX?: number | null;
-  focalY?: number | null;
-  sizes?: {
-    thumbnail?: {
-      url?: string | null;
-      width?: number | null;
-      height?: number | null;
-      mimeType?: string | null;
-      filesize?: number | null;
-      filename?: string | null;
-    };
-  };
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "users".
- */
-export interface User {
-  id: number;
-  name: string;
-  role: 'admin' | 'editor' | 'member';
-  updatedAt: string;
-  createdAt: string;
-  email: string;
-  resetPasswordToken?: string | null;
-  resetPasswordExpiration?: string | null;
-  salt?: string | null;
-  hash?: string | null;
-  resetPasswordRequestedAt?: string | null;
-  loginAttempts?: number | null;
-  lockUntil?: string | null;
-  sessions?:
-    | {
-        id: string;
-        createdAt?: string | null;
-        expiresAt: string;
-      }[]
-    | null;
-  password?: string | null;
-  collection: 'users';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "waypoints".
  */
 export interface Waypoint {
@@ -413,6 +383,34 @@ export interface Waypoint {
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "users".
+ */
+export interface User {
+  id: number;
+  name: string;
+  role: 'admin' | 'editor' | 'member';
+  updatedAt: string;
+  createdAt: string;
+  email: string;
+  resetPasswordToken?: string | null;
+  resetPasswordExpiration?: string | null;
+  salt?: string | null;
+  hash?: string | null;
+  resetPasswordRequestedAt?: string | null;
+  loginAttempts?: number | null;
+  lockUntil?: string | null;
+  sessions?:
+    | {
+        id: string;
+        createdAt?: string | null;
+        expiresAt: string;
+      }[]
+    | null;
+  password?: string | null;
+  collection: 'users';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1192,6 +1190,10 @@ export interface PayloadLockedDocument {
   id: number;
   document?:
     | ({
+        relationTo: 'mountains';
+        value: number | Mountain;
+      } | null)
+    | ({
         relationTo: 'routes';
         value: number | Route;
       } | null)
@@ -1200,16 +1202,12 @@ export interface PayloadLockedDocument {
         value: number | Waypoint;
       } | null)
     | ({
-        relationTo: 'gpx-files';
-        value: number | GpxFile;
-      } | null)
-    | ({
-        relationTo: 'mountains';
-        value: number | Mountain;
-      } | null)
-    | ({
         relationTo: 'contacts';
         value: number | Contact;
+      } | null)
+    | ({
+        relationTo: 'gpx-files';
+        value: number | GpxFile;
       } | null)
     | ({
         relationTo: 'pages';
@@ -1291,6 +1289,37 @@ export interface PayloadMigration {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "mountains_select".
+ */
+export interface MountainsSelect<T extends boolean = true> {
+  name?: T;
+  slug?: T;
+  aliases?:
+    | T
+    | {
+        name?: T;
+        id?: T;
+      };
+  elevationMasl?: T;
+  summit?: T;
+  description?: T;
+  photos?: T;
+  routes?: T;
+  provenance?:
+    | T
+    | {
+        sourceType?: T;
+        sourceRef?: T;
+        observedOn?: T;
+        verifiedOn?: T;
+        verifiedBy?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "routes_select".
  */
 export interface RoutesSelect<T extends boolean = true> {
@@ -1361,63 +1390,6 @@ export interface WaypointsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "gpx-files_select".
- */
-export interface GpxFilesSelect<T extends boolean = true> {
-  kind?: T;
-  recordedOn?: T;
-  recordedBy?: T;
-  restricted?: T;
-  stats?: T;
-  track?: T;
-  profile?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  url?: T;
-  thumbnailURL?: T;
-  filename?: T;
-  mimeType?: T;
-  filesize?: T;
-  width?: T;
-  height?: T;
-  focalX?: T;
-  focalY?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "mountains_select".
- */
-export interface MountainsSelect<T extends boolean = true> {
-  name?: T;
-  slug?: T;
-  aliases?:
-    | T
-    | {
-        name?: T;
-        id?: T;
-      };
-  province?: T;
-  region?: T;
-  elevationMasl?: T;
-  summit?: T;
-  description?: T;
-  photos?: T;
-  routes?: T;
-  provenance?:
-    | T
-    | {
-        sourceType?: T;
-        sourceRef?: T;
-        observedOn?: T;
-        verifiedOn?: T;
-        verifiedBy?: T;
-      };
-  updatedAt?: T;
-  createdAt?: T;
-  _status?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "contacts_select".
  */
 export interface ContactsSelect<T extends boolean = true> {
@@ -1449,6 +1421,30 @@ export interface ContactsSelect<T extends boolean = true> {
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "gpx-files_select".
+ */
+export interface GpxFilesSelect<T extends boolean = true> {
+  kind?: T;
+  recordedOn?: T;
+  recordedBy?: T;
+  restricted?: T;
+  stats?: T;
+  track?: T;
+  profile?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
