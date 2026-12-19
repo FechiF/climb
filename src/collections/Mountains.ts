@@ -1,0 +1,32 @@
+import type { CollectionConfig } from 'payload'
+import { isAdmin, isEditor, readPublished } from '../access'
+import { aliasesField, provenanceField, slugField } from '../fields'
+import { administrativeCoverageFields } from '../plugins/ph-admin-areas'
+
+export const Mountains: CollectionConfig = {
+  slug: 'mountains',
+  admin: {
+    useAsTitle: 'name',
+    defaultColumns: ['name', 'administrativeCoverageSummary', '_status', 'updatedAt'],
+  },
+  access: {
+    read: readPublished,
+    readVersions: isEditor,
+    create: isEditor,
+    update: isEditor,
+    delete: isAdmin,
+  },
+  versions: { drafts: true, maxPerDoc: 20 },
+  fields: [
+    { name: 'name', type: 'text', required: true, index: true },
+    slugField,
+    aliasesField,
+    ...administrativeCoverageFields(),
+    { name: 'elevationMasl', type: 'number', min: 0, max: 3500, label: 'Elevation (masl)' },
+    { name: 'summit', type: 'point' },
+    { name: 'description', type: 'textarea' },
+    { name: 'photos', type: 'upload', relationTo: 'media', hasMany: true },
+    { name: 'routes', type: 'join', collection: 'routes', on: 'mountains' },
+    provenanceField,
+  ],
+}

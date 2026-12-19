@@ -67,6 +67,11 @@ export interface Config {
   };
   blocks: {};
   collections: {
+    routes: Route;
+    waypoints: Waypoint;
+    'gpx-files': GpxFile;
+    mountains: Mountain;
+    contacts: Contact;
     pages: Page;
     posts: Post;
     media: Media;
@@ -78,17 +83,24 @@ export interface Config {
     search: Search;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
-    'payload-folders': FolderInterface;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
   };
   collectionsJoins: {
-    'payload-folders': {
-      documentsAndFolders: 'payload-folders' | 'media';
+    routes: {
+      waypoints: 'waypoints';
+    };
+    mountains: {
+      routes: 'routes';
     };
   };
   collectionsSelect: {
+    routes: RoutesSelect<false> | RoutesSelect<true>;
+    waypoints: WaypointsSelect<false> | WaypointsSelect<true>;
+    'gpx-files': GpxFilesSelect<false> | GpxFilesSelect<true>;
+    mountains: MountainsSelect<false> | MountainsSelect<true>;
+    contacts: ContactsSelect<false> | ContactsSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
     posts: PostsSelect<false> | PostsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
@@ -100,7 +112,6 @@ export interface Config {
     search: SearchSelect<false> | SearchSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
-    'payload-folders': PayloadFoldersSelect<false> | PayloadFoldersSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
     'payload-migrations': PayloadMigrationsSelect<false> | PayloadMigrationsSelect<true>;
@@ -150,6 +161,369 @@ export interface UserAuthOperations {
     email: string;
     password: string;
   };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "routes".
+ */
+export interface Route {
+  id: number;
+  /**
+   * Be specific: "Regular" alone does not identify a trail.
+   */
+  name: string;
+  /**
+   * Leave blank to generate from the name.
+   */
+  slug?: string | null;
+  /**
+   * Other spellings or names, including those used in old climb reports.
+   */
+  aliases?:
+    | {
+        name: string;
+        id?: string | null;
+      }[]
+    | null;
+  routeStatus: 'established' | 'planned' | 'not-viable';
+  kind: 'main' | 'side-trip';
+  /**
+   * Peaks in the order walked. Leave empty for river or falls trips.
+   */
+  mountains?: (number | Mountain)[] | null;
+  branchesFrom?: (number | Route)[] | null;
+  junction?: (number | null) | Waypoint;
+  routeType?: ('out-and-back' | 'traverse' | 'loop' | 'other') | null;
+  jumpOffName?: string | null;
+  /**
+   * @minItems 2
+   * @maxItems 2
+   */
+  jumpOff?: [number, number] | null;
+  description?: string | null;
+  difficulty?: {
+    /**
+     * Blank means not yet rated.
+     */
+    level?: ('1' | '2' | '3') | null;
+    rationale?: string | null;
+  };
+  gpx?: (number | null) | GpxFile;
+  photos?: (number | Media)[] | null;
+  waypoints?: {
+    docs?: (number | Waypoint)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  /**
+   * Visible to editors and admins only.
+   */
+  restricted?: boolean | null;
+  provenance?: {
+    sourceType?: ('historical-report' | 'member-observation' | 'official' | 'field-survey' | 'other') | null;
+    /**
+     * Report date and row number, URL or document. Do not put email addresses or phone numbers here.
+     */
+    sourceRef?: string | null;
+    /**
+     * When it was actually seen.
+     */
+    observedOn?: string | null;
+    /**
+     * Blank means unverified.
+     */
+    verifiedOn?: string | null;
+    verifiedBy?: (number | null) | User;
+  };
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "mountains".
+ */
+export interface Mountain {
+  id: number;
+  name: string;
+  /**
+   * Leave blank to generate from the name.
+   */
+  slug?: string | null;
+  /**
+   * Other spellings or names, including those used in old climb reports.
+   */
+  aliases?:
+    | {
+        name: string;
+        id?: string | null;
+      }[]
+    | null;
+  province?: string | null;
+  region?: string | null;
+  elevationMasl?: number | null;
+  /**
+   * @minItems 2
+   * @maxItems 2
+   */
+  summit?: [number, number] | null;
+  description?: string | null;
+  photos?: (number | Media)[] | null;
+  routes?: {
+    docs?: (number | Route)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  provenance?: {
+    sourceType?: ('historical-report' | 'member-observation' | 'official' | 'field-survey' | 'other') | null;
+    /**
+     * Report date and row number, URL or document. Do not put email addresses or phone numbers here.
+     */
+    sourceRef?: string | null;
+    /**
+     * When it was actually seen.
+     */
+    observedOn?: string | null;
+    /**
+     * Blank means unverified.
+     */
+    verifiedOn?: string | null;
+    verifiedBy?: (number | null) | User;
+  };
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "media".
+ */
+export interface Media {
+  id: number;
+  alt: string;
+  credit?: string | null;
+  takenOn?: string | null;
+  /**
+   * Visible to editors and admins only.
+   */
+  restricted?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+  sizes?: {
+    thumbnail?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "users".
+ */
+export interface User {
+  id: number;
+  name: string;
+  role: 'admin' | 'editor' | 'member';
+  updatedAt: string;
+  createdAt: string;
+  email: string;
+  resetPasswordToken?: string | null;
+  resetPasswordExpiration?: string | null;
+  salt?: string | null;
+  hash?: string | null;
+  resetPasswordRequestedAt?: string | null;
+  loginAttempts?: number | null;
+  lockUntil?: string | null;
+  sessions?:
+    | {
+        id: string;
+        createdAt?: string | null;
+        expiresAt: string;
+      }[]
+    | null;
+  password?: string | null;
+  collection: 'users';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "waypoints".
+ */
+export interface Waypoint {
+  id: number;
+  name: string;
+  type:
+    | 'summit'
+    | 'jump-off'
+    | 'campsite'
+    | 'water'
+    | 'waterfall'
+    | 'river-crossing'
+    | 'beach'
+    | 'cave'
+    | 'viewpoint'
+    | 'landmark'
+    | 'junction'
+    | 'hazard'
+    | 'evacuation-exit'
+    | 'checkpoint';
+  /**
+   * @minItems 2
+   * @maxItems 2
+   */
+  location: [number, number];
+  mountain?: (number | null) | Mountain;
+  /**
+   * Link every waypoint seen on a planned route, so it stays hidden too.
+   */
+  routes?: (number | Route)[] | null;
+  notes?: string | null;
+  /**
+   * Visible to editors and admins only.
+   */
+  restricted?: boolean | null;
+  provenance?: {
+    sourceType?: ('historical-report' | 'member-observation' | 'official' | 'field-survey' | 'other') | null;
+    /**
+     * Report date and row number, URL or document. Do not put email addresses or phone numbers here.
+     */
+    sourceRef?: string | null;
+    /**
+     * When it was actually seen.
+     */
+    observedOn?: string | null;
+    /**
+     * Blank means unverified.
+     */
+    verifiedOn?: string | null;
+    verifiedBy?: (number | null) | User;
+  };
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "gpx-files".
+ */
+export interface GpxFile {
+  id: number;
+  kind: 'recorded' | 'planned';
+  /**
+   * Blank if unknown.
+   */
+  recordedOn?: string | null;
+  recordedBy?: string | null;
+  /**
+   * Visible to editors and admins only.
+   */
+  restricted?: boolean | null;
+  stats?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  track?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  profile?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "contacts".
+ */
+export interface Contact {
+  id: number;
+  name: string;
+  category:
+    | 'hospital'
+    | 'rescue'
+    | 'police'
+    | 'barangay'
+    | 'denr'
+    | 'permit-office'
+    | 'guide'
+    | 'transport'
+    | 'outfitter'
+    | 'other';
+  phones?:
+    | {
+        number: string;
+        label?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  email?: string | null;
+  address?: string | null;
+  /**
+   * @minItems 2
+   * @maxItems 2
+   */
+  location?: [number, number] | null;
+  mountains?: (number | Mountain)[] | null;
+  isPrivateIndividual?: boolean | null;
+  consentOn?: string | null;
+  notes?: string | null;
+  provenance?: {
+    sourceType?: ('historical-report' | 'member-observation' | 'official' | 'field-survey' | 'other') | null;
+    /**
+     * Report date and row number, URL or document. Do not put email addresses or phone numbers here.
+     */
+    sourceRef?: string | null;
+    /**
+     * When it was actually seen.
+     */
+    observedOn?: string | null;
+    /**
+     * Blank means unverified.
+     */
+    verifiedOn?: string | null;
+    verifiedBy?: (number | null) | User;
+  };
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -272,125 +646,6 @@ export interface Post {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "media".
- */
-export interface Media {
-  id: number;
-  alt?: string | null;
-  caption?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  folder?: (number | null) | FolderInterface;
-  updatedAt: string;
-  createdAt: string;
-  url?: string | null;
-  thumbnailURL?: string | null;
-  filename?: string | null;
-  mimeType?: string | null;
-  filesize?: number | null;
-  width?: number | null;
-  height?: number | null;
-  focalX?: number | null;
-  focalY?: number | null;
-  sizes?: {
-    thumbnail?: {
-      url?: string | null;
-      width?: number | null;
-      height?: number | null;
-      mimeType?: string | null;
-      filesize?: number | null;
-      filename?: string | null;
-    };
-    square?: {
-      url?: string | null;
-      width?: number | null;
-      height?: number | null;
-      mimeType?: string | null;
-      filesize?: number | null;
-      filename?: string | null;
-    };
-    small?: {
-      url?: string | null;
-      width?: number | null;
-      height?: number | null;
-      mimeType?: string | null;
-      filesize?: number | null;
-      filename?: string | null;
-    };
-    medium?: {
-      url?: string | null;
-      width?: number | null;
-      height?: number | null;
-      mimeType?: string | null;
-      filesize?: number | null;
-      filename?: string | null;
-    };
-    large?: {
-      url?: string | null;
-      width?: number | null;
-      height?: number | null;
-      mimeType?: string | null;
-      filesize?: number | null;
-      filename?: string | null;
-    };
-    xlarge?: {
-      url?: string | null;
-      width?: number | null;
-      height?: number | null;
-      mimeType?: string | null;
-      filesize?: number | null;
-      filename?: string | null;
-    };
-    og?: {
-      url?: string | null;
-      width?: number | null;
-      height?: number | null;
-      mimeType?: string | null;
-      filesize?: number | null;
-      filename?: string | null;
-    };
-  };
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "payload-folders".
- */
-export interface FolderInterface {
-  id: number;
-  name: string;
-  folder?: (number | null) | FolderInterface;
-  documentsAndFolders?: {
-    docs?: (
-      | {
-          relationTo?: 'payload-folders';
-          value: number | FolderInterface;
-        }
-      | {
-          relationTo?: 'media';
-          value: number | Media;
-        }
-    )[];
-    hasNextPage?: boolean;
-    totalDocs?: number;
-  };
-  folderType?: 'media'[] | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "categories".
  */
 export interface Category {
@@ -412,33 +667,6 @@ export interface Category {
     | null;
   updatedAt: string;
   createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "users".
- */
-export interface User {
-  id: number;
-  name?: string | null;
-  updatedAt: string;
-  createdAt: string;
-  email: string;
-  resetPasswordToken?: string | null;
-  resetPasswordExpiration?: string | null;
-  salt?: string | null;
-  hash?: string | null;
-  resetPasswordRequestedAt?: string | null;
-  loginAttempts?: number | null;
-  lockUntil?: string | null;
-  sessions?:
-    | {
-        id: string;
-        createdAt?: string | null;
-        expiresAt: string;
-      }[]
-    | null;
-  password?: string | null;
-  collection: 'users';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -964,6 +1192,26 @@ export interface PayloadLockedDocument {
   id: number;
   document?:
     | ({
+        relationTo: 'routes';
+        value: number | Route;
+      } | null)
+    | ({
+        relationTo: 'waypoints';
+        value: number | Waypoint;
+      } | null)
+    | ({
+        relationTo: 'gpx-files';
+        value: number | GpxFile;
+      } | null)
+    | ({
+        relationTo: 'mountains';
+        value: number | Mountain;
+      } | null)
+    | ({
+        relationTo: 'contacts';
+        value: number | Contact;
+      } | null)
+    | ({
         relationTo: 'pages';
         value: number | Page;
       } | null)
@@ -998,10 +1246,6 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'search';
         value: number | Search;
-      } | null)
-    | ({
-        relationTo: 'payload-folders';
-        value: number | FolderInterface;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -1044,6 +1288,167 @@ export interface PayloadMigration {
   batch?: number | null;
   updatedAt: string;
   createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "routes_select".
+ */
+export interface RoutesSelect<T extends boolean = true> {
+  name?: T;
+  slug?: T;
+  aliases?:
+    | T
+    | {
+        name?: T;
+        id?: T;
+      };
+  routeStatus?: T;
+  kind?: T;
+  mountains?: T;
+  branchesFrom?: T;
+  junction?: T;
+  routeType?: T;
+  jumpOffName?: T;
+  jumpOff?: T;
+  description?: T;
+  difficulty?:
+    | T
+    | {
+        level?: T;
+        rationale?: T;
+      };
+  gpx?: T;
+  photos?: T;
+  waypoints?: T;
+  restricted?: T;
+  provenance?:
+    | T
+    | {
+        sourceType?: T;
+        sourceRef?: T;
+        observedOn?: T;
+        verifiedOn?: T;
+        verifiedBy?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "waypoints_select".
+ */
+export interface WaypointsSelect<T extends boolean = true> {
+  name?: T;
+  type?: T;
+  location?: T;
+  mountain?: T;
+  routes?: T;
+  notes?: T;
+  restricted?: T;
+  provenance?:
+    | T
+    | {
+        sourceType?: T;
+        sourceRef?: T;
+        observedOn?: T;
+        verifiedOn?: T;
+        verifiedBy?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "gpx-files_select".
+ */
+export interface GpxFilesSelect<T extends boolean = true> {
+  kind?: T;
+  recordedOn?: T;
+  recordedBy?: T;
+  restricted?: T;
+  stats?: T;
+  track?: T;
+  profile?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "mountains_select".
+ */
+export interface MountainsSelect<T extends boolean = true> {
+  name?: T;
+  slug?: T;
+  aliases?:
+    | T
+    | {
+        name?: T;
+        id?: T;
+      };
+  province?: T;
+  region?: T;
+  elevationMasl?: T;
+  summit?: T;
+  description?: T;
+  photos?: T;
+  routes?: T;
+  provenance?:
+    | T
+    | {
+        sourceType?: T;
+        sourceRef?: T;
+        observedOn?: T;
+        verifiedOn?: T;
+        verifiedBy?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "contacts_select".
+ */
+export interface ContactsSelect<T extends boolean = true> {
+  name?: T;
+  category?: T;
+  phones?:
+    | T
+    | {
+        number?: T;
+        label?: T;
+        id?: T;
+      };
+  email?: T;
+  address?: T;
+  location?: T;
+  mountains?: T;
+  isPrivateIndividual?: T;
+  consentOn?: T;
+  notes?: T;
+  provenance?:
+    | T
+    | {
+        sourceType?: T;
+        sourceRef?: T;
+        observedOn?: T;
+        verifiedOn?: T;
+        verifiedBy?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1217,8 +1622,9 @@ export interface PostsSelect<T extends boolean = true> {
  */
 export interface MediaSelect<T extends boolean = true> {
   alt?: T;
-  caption?: T;
-  folder?: T;
+  credit?: T;
+  takenOn?: T;
+  restricted?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -1234,66 +1640,6 @@ export interface MediaSelect<T extends boolean = true> {
     | T
     | {
         thumbnail?:
-          | T
-          | {
-              url?: T;
-              width?: T;
-              height?: T;
-              mimeType?: T;
-              filesize?: T;
-              filename?: T;
-            };
-        square?:
-          | T
-          | {
-              url?: T;
-              width?: T;
-              height?: T;
-              mimeType?: T;
-              filesize?: T;
-              filename?: T;
-            };
-        small?:
-          | T
-          | {
-              url?: T;
-              width?: T;
-              height?: T;
-              mimeType?: T;
-              filesize?: T;
-              filename?: T;
-            };
-        medium?:
-          | T
-          | {
-              url?: T;
-              width?: T;
-              height?: T;
-              mimeType?: T;
-              filesize?: T;
-              filename?: T;
-            };
-        large?:
-          | T
-          | {
-              url?: T;
-              width?: T;
-              height?: T;
-              mimeType?: T;
-              filesize?: T;
-              filename?: T;
-            };
-        xlarge?:
-          | T
-          | {
-              url?: T;
-              width?: T;
-              height?: T;
-              mimeType?: T;
-              filesize?: T;
-              filename?: T;
-            };
-        og?:
           | T
           | {
               url?: T;
@@ -1331,6 +1677,7 @@ export interface CategoriesSelect<T extends boolean = true> {
  */
 export interface UsersSelect<T extends boolean = true> {
   name?: T;
+  role?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;
@@ -1577,18 +1924,6 @@ export interface PayloadJobsSelect<T extends boolean = true> {
   queue?: T;
   waitUntil?: T;
   processing?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "payload-folders_select".
- */
-export interface PayloadFoldersSelect<T extends boolean = true> {
-  name?: T;
-  folder?: T;
-  documentsAndFolders?: T;
-  folderType?: T;
   updatedAt?: T;
   createdAt?: T;
 }

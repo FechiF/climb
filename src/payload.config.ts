@@ -14,6 +14,12 @@ import { Header } from './Header/config'
 import { plugins } from './plugins'
 import { defaultLexical } from '@/fields/defaultLexical'
 import { getServerSideURL } from './utilities/getURL'
+import { Contacts } from './collections/Contacts'
+import { GpxFiles } from './collections/GpxFiles'
+import { Mountains } from './collections/Mountains'
+import { Routes } from './collections/Routes'
+import { Waypoints } from './collections/Waypoints'
+import { phAdminAreasPlugin } from './plugins/ph-admin-areas'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -61,11 +67,23 @@ export default buildConfig({
     pool: {
       connectionString: process.env.DATABASE_URL || '',
     },
+    push: true,
   }),
-  collections: [Pages, Posts, Media, Categories, Users],
+  collections: [
+    Routes,
+    Waypoints,
+    GpxFiles,
+    Mountains,
+    Contacts,
+    Pages,
+    Posts,
+    Media,
+    Categories,
+    Users,
+  ],
   cors: [getServerSideURL()].filter(Boolean),
   globals: [Header, Footer],
-  plugins,
+  plugins: [phAdminAreasPlugin()],
   secret: process.env.PAYLOAD_SECRET,
   sharp,
   typescript: {

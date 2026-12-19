@@ -9,6 +9,7 @@
 @custom-variant lg (@media (width >= theme(--breakpoint-lg)));
 @custom-variant xl (@media (width >= theme(--breakpoint-xl)));
 @custom-variant 2xl (@media (width >= theme(--breakpoint-2xl)));
+@custom-variant 3xl (@media (width >= theme(--breakpoint-3xl)));
 
 @layer base {
   h1,
@@ -38,11 +39,12 @@
 @source inline("bg-warning/30");
 
 @theme {
-  --breakpoint-sm: 40rem;
-  --breakpoint-md: 48rem;
-  --breakpoint-lg: 64rem;
-  --breakpoint-xl: 80rem;
-  --breakpoint-2xl: 86rem;
+  --breakpoint-sm: 40rem; /* 640 px */
+  --breakpoint-md: 48rem; /* 768 px */
+  --breakpoint-lg: 64rem; /* 1024 px */
+  --breakpoint-xl: 80rem; /* 1280 px */
+  --breakpoint-2xl: 96rem; /* 1536 px */
+  --breakpoint-3xl: 120rem; /* 1920 px */
   --font-mono: var(--font-geist-mono);
   --font-sans: var(--font-geist-sans);
 }
@@ -82,6 +84,12 @@
   @variant 2xl {
     .container {
       max-width: var(--breakpoint-2xl);
+    }
+  }
+
+  @variant 3xl {
+    .container {
+      max-width: var(--breakpoint-3xl);
     }
   }
 }
