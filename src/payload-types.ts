@@ -77,10 +77,12 @@ export interface Config {
     media: Media;
     categories: Category;
     users: User;
-    redirects: Redirect;
     forms: Form;
     'form-submissions': FormSubmission;
-    search: Search;
+    regions: Region;
+    provinces: Province;
+    localities: Locality;
+    barangays: Barangay;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
     'payload-locked-documents': PayloadLockedDocument;
@@ -106,10 +108,12 @@ export interface Config {
     media: MediaSelect<false> | MediaSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
-    redirects: RedirectsSelect<false> | RedirectsSelect<true>;
     forms: FormsSelect<false> | FormsSelect<true>;
     'form-submissions': FormSubmissionsSelect<false> | FormSubmissionsSelect<true>;
-    search: SearchSelect<false> | SearchSelect<true>;
+    regions: RegionsSelect<false> | RegionsSelect<true>;
+    provinces: ProvincesSelect<false> | ProvincesSelect<true>;
+    localities: LocalitiesSelect<false> | LocalitiesSelect<true>;
+    barangays: BarangaysSelect<false> | BarangaysSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -182,6 +186,23 @@ export interface Mountain {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Every LGU / protected area this applies to. Pick down to barangay where known; permits and fees can depend on any level. Add one row per area.
+   */
+  administrativeCoverage?:
+    | {
+        region: number | Region;
+        province?: (number | null) | Province;
+        locality?: (number | null) | Locality;
+        barangay?: (number | null) | Barangay;
+        /**
+         * "derived" = accepted from a GPX/summit suggestion.
+         */
+        origin?: ('manual' | 'derived') | null;
+        id?: string | null;
+      }[]
+    | null;
+  administrativeCoverageSummary?: string | null;
   elevationMasl?: number | null;
   /**
    * @minItems 2
@@ -214,6 +235,155 @@ export interface Mountain {
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "regions".
+ */
+export interface Region {
+  id: number;
+  name: string;
+  /**
+   * Disambiguated display name, e.g. "Poblacion, Bakun, Benguet"
+   */
+  label: string;
+  pcode: string;
+  psgcCode?: string | null;
+  areaSqKm?: number | null;
+  isActive?: boolean | null;
+  datasetVersion?: string | null;
+  /**
+   * Original properties from the source GeoJSON.
+   */
+  source?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "provinces".
+ */
+export interface Province {
+  id: number;
+  name: string;
+  /**
+   * Disambiguated display name, e.g. "Poblacion, Bakun, Benguet"
+   */
+  label: string;
+  /**
+   * NCR has districts, not provinces. BARMM SGA is a pseudo-province.
+   */
+  type: 'province' | 'district' | 'special_geographic_area';
+  region?: (number | null) | Region;
+  pcode: string;
+  psgcCode?: string | null;
+  areaSqKm?: number | null;
+  isActive?: boolean | null;
+  datasetVersion?: string | null;
+  /**
+   * Original properties from the source GeoJSON.
+   */
+  source?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "localities".
+ */
+export interface Locality {
+  id: number;
+  name: string;
+  /**
+   * Disambiguated display name, e.g. "Poblacion, Bakun, Benguet"
+   */
+  label: string;
+  type:
+    | 'municipality'
+    | 'component_city'
+    | 'highly_urbanized_city'
+    | 'independent_component_city'
+    | 'special_geographic_area';
+  /**
+   * HUC / ICC: geographically inside the province, politically independent.
+   */
+  isProvinceIndependent?: boolean | null;
+  region?: (number | null) | Region;
+  province?: (number | null) | Province;
+  pcode: string;
+  psgcCode?: string | null;
+  areaSqKm?: number | null;
+  isActive?: boolean | null;
+  datasetVersion?: string | null;
+  /**
+   * Original properties from the source GeoJSON.
+   */
+  source?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "barangays".
+ */
+export interface Barangay {
+  id: number;
+  name: string;
+  /**
+   * Disambiguated display name, e.g. "Poblacion, Bakun, Benguet"
+   */
+  label: string;
+  /**
+   * non_administrative: national parks, forest/timber land, unclaimed areas, etc.
+   */
+  kind: 'barangay' | 'non_administrative';
+  sgaMember?: boolean | null;
+  region?: (number | null) | Region;
+  province?: (number | null) | Province;
+  locality?: (number | null) | Locality;
+  pcode: string;
+  psgcCode?: string | null;
+  areaSqKm?: number | null;
+  isActive?: boolean | null;
+  datasetVersion?: string | null;
+  /**
+   * Original properties from the source GeoJSON.
+   */
+  source?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -654,15 +824,6 @@ export interface Category {
    */
   generateSlug?: boolean | null;
   slug: string;
-  parent?: (number | null) | Category;
-  breadcrumbs?:
-    | {
-        doc?: (number | null) | Category;
-        url?: string | null;
-        label?: string | null;
-        id?: string | null;
-      }[]
-    | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1001,32 +1162,6 @@ export interface Form {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "redirects".
- */
-export interface Redirect {
-  id: number;
-  /**
-   * You will need to rebuild the website when changing this field.
-   */
-  from: string;
-  to?: {
-    type?: ('reference' | 'custom') | null;
-    reference?:
-      | ({
-          relationTo: 'pages';
-          value: number | Page;
-        } | null)
-      | ({
-          relationTo: 'posts';
-          value: number | Post;
-        } | null);
-    url?: string | null;
-  };
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "form-submissions".
  */
 export interface FormSubmission {
@@ -1036,37 +1171,6 @@ export interface FormSubmission {
     | {
         field: string;
         value: string;
-        id?: string | null;
-      }[]
-    | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This is a collection of automatically created search results. These results are used by the global site search and will be updated automatically as documents in the CMS are created or updated.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "search".
- */
-export interface Search {
-  id: number;
-  title?: string | null;
-  priority?: number | null;
-  doc: {
-    relationTo: 'posts';
-    value: number | Post;
-  };
-  slug?: string | null;
-  meta?: {
-    title?: string | null;
-    description?: string | null;
-    image?: (number | null) | Media;
-  };
-  categories?:
-    | {
-        relationTo?: string | null;
-        categoryID?: string | null;
-        title?: string | null;
         id?: string | null;
       }[]
     | null;
@@ -1230,10 +1334,6 @@ export interface PayloadLockedDocument {
         value: number | User;
       } | null)
     | ({
-        relationTo: 'redirects';
-        value: number | Redirect;
-      } | null)
-    | ({
         relationTo: 'forms';
         value: number | Form;
       } | null)
@@ -1242,8 +1342,20 @@ export interface PayloadLockedDocument {
         value: number | FormSubmission;
       } | null)
     | ({
-        relationTo: 'search';
-        value: number | Search;
+        relationTo: 'regions';
+        value: number | Region;
+      } | null)
+    | ({
+        relationTo: 'provinces';
+        value: number | Province;
+      } | null)
+    | ({
+        relationTo: 'localities';
+        value: number | Locality;
+      } | null)
+    | ({
+        relationTo: 'barangays';
+        value: number | Barangay;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -1300,6 +1412,17 @@ export interface MountainsSelect<T extends boolean = true> {
         name?: T;
         id?: T;
       };
+  administrativeCoverage?:
+    | T
+    | {
+        region?: T;
+        province?: T;
+        locality?: T;
+        barangay?: T;
+        origin?: T;
+        id?: T;
+      };
+  administrativeCoverageSummary?: T;
   elevationMasl?: T;
   summit?: T;
   description?: T;
@@ -1655,15 +1778,6 @@ export interface CategoriesSelect<T extends boolean = true> {
   title?: T;
   generateSlug?: T;
   slug?: T;
-  parent?: T;
-  breadcrumbs?:
-    | T
-    | {
-        doc?: T;
-        url?: T;
-        label?: T;
-        id?: T;
-      };
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1691,22 +1805,6 @@ export interface UsersSelect<T extends boolean = true> {
         createdAt?: T;
         expiresAt?: T;
       };
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "redirects_select".
- */
-export interface RedirectsSelect<T extends boolean = true> {
-  from?: T;
-  to?:
-    | T
-    | {
-        type?: T;
-        reference?: T;
-        url?: T;
-      };
-  updatedAt?: T;
-  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1859,28 +1957,76 @@ export interface FormSubmissionsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "search_select".
+ * via the `definition` "regions_select".
  */
-export interface SearchSelect<T extends boolean = true> {
-  title?: T;
-  priority?: T;
-  doc?: T;
-  slug?: T;
-  meta?:
-    | T
-    | {
-        title?: T;
-        description?: T;
-        image?: T;
-      };
-  categories?:
-    | T
-    | {
-        relationTo?: T;
-        categoryID?: T;
-        title?: T;
-        id?: T;
-      };
+export interface RegionsSelect<T extends boolean = true> {
+  name?: T;
+  label?: T;
+  pcode?: T;
+  psgcCode?: T;
+  areaSqKm?: T;
+  isActive?: T;
+  datasetVersion?: T;
+  source?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "provinces_select".
+ */
+export interface ProvincesSelect<T extends boolean = true> {
+  name?: T;
+  label?: T;
+  type?: T;
+  region?: T;
+  pcode?: T;
+  psgcCode?: T;
+  areaSqKm?: T;
+  isActive?: T;
+  datasetVersion?: T;
+  source?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "localities_select".
+ */
+export interface LocalitiesSelect<T extends boolean = true> {
+  name?: T;
+  label?: T;
+  type?: T;
+  isProvinceIndependent?: T;
+  region?: T;
+  province?: T;
+  pcode?: T;
+  psgcCode?: T;
+  areaSqKm?: T;
+  isActive?: T;
+  datasetVersion?: T;
+  source?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "barangays_select".
+ */
+export interface BarangaysSelect<T extends boolean = true> {
+  name?: T;
+  label?: T;
+  kind?: T;
+  sgaMember?: T;
+  region?: T;
+  province?: T;
+  locality?: T;
+  pcode?: T;
+  psgcCode?: T;
+  areaSqKm?: T;
+  isActive?: T;
+  datasetVersion?: T;
+  source?: T;
   updatedAt?: T;
   createdAt?: T;
 }

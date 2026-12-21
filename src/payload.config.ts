@@ -19,6 +19,8 @@ import { Contacts } from './collections/Contacts'
 import { Routes } from './collections/Routes'
 import { Mountains } from './collections/Mountains'
 import { Waypoints } from './collections/Waypoints'
+import { phAdminAreasPlugin } from './plugins/ph-admin-areas'
+import { formBuilderPlugin } from '@payloadcms/plugin-form-builder'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -66,7 +68,7 @@ export default buildConfig({
     pool: {
       connectionString: process.env.DATABASE_URL || '',
     },
-    push: true,
+    push: false,
   }),
   collections: [
     Mountains,
@@ -82,7 +84,7 @@ export default buildConfig({
   ],
   cors: [getServerSideURL()].filter(Boolean),
   globals: [Header, Footer],
-  plugins,
+  plugins: [formBuilderPlugin({}), phAdminAreasPlugin()],
   secret: process.env.PAYLOAD_SECRET,
   sharp,
   typescript: {

@@ -13,6 +13,9 @@ public/media/
 public/robots.txt
 public/sitemap*.xml
 
+# geojson
+public/data
+
 
 # Playwright
 node_modules/
