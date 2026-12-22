@@ -11,5 +11,5 @@ export const phAdminAreasPlugin =
 export * from './collections'
 export * from './coverageField'
 export * from './geometry'
-export * from './ingest'
+// export * from './ingest'
 export * from './slugs'

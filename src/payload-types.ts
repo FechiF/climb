@@ -452,12 +452,56 @@ export interface Route {
   branchesFrom?: (number | Route)[] | null;
   junction?: (number | null) | Waypoint;
   routeType?: ('out-and-back' | 'traverse' | 'loop' | 'other') | null;
-  jumpOffName?: string | null;
-  /**
-   * @minItems 2
-   * @maxItems 2
-   */
-  jumpOff?: [number, number] | null;
+  jumpoff?: {
+    name?: string | null;
+    /**
+     * @minItems 2
+     * @maxItems 2
+     */
+    point?: [number, number] | null;
+    /**
+     * Every LGU / protected area this applies to. Pick down to barangay where known; permits and fees can depend on any level. Add one row per area.
+     */
+    coverage?:
+      | {
+          region: number | Region;
+          province?: (number | null) | Province;
+          locality?: (number | null) | Locality;
+          barangay?: (number | null) | Barangay;
+          /**
+           * "derived" = accepted from a GPX/summit suggestion.
+           */
+          origin?: ('manual' | 'derived') | null;
+          id?: string | null;
+        }[]
+      | null;
+    coverageSummary?: string | null;
+  };
+  exit?: {
+    name?: string | null;
+    /**
+     * @minItems 2
+     * @maxItems 2
+     */
+    point?: [number, number] | null;
+    /**
+     * Every LGU / protected area this applies to. Pick down to barangay where known; permits and fees can depend on any level. Add one row per area.
+     */
+    coverage?:
+      | {
+          region: number | Region;
+          province?: (number | null) | Province;
+          locality?: (number | null) | Locality;
+          barangay?: (number | null) | Barangay;
+          /**
+           * "derived" = accepted from a GPX/summit suggestion.
+           */
+          origin?: ('manual' | 'derived') | null;
+          id?: string | null;
+        }[]
+      | null;
+    coverageSummary?: string | null;
+  };
   description?: string | null;
   difficulty?: {
     /**
@@ -562,6 +606,7 @@ export interface User {
   id: number;
   name: string;
   role: 'admin' | 'editor' | 'member';
+  positions?: ('geographer' | 'eb' | 'explo-team')[] | null;
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -1460,8 +1505,40 @@ export interface RoutesSelect<T extends boolean = true> {
   branchesFrom?: T;
   junction?: T;
   routeType?: T;
-  jumpOffName?: T;
-  jumpOff?: T;
+  jumpoff?:
+    | T
+    | {
+        name?: T;
+        point?: T;
+        coverage?:
+          | T
+          | {
+              region?: T;
+              province?: T;
+              locality?: T;
+              barangay?: T;
+              origin?: T;
+              id?: T;
+            };
+        coverageSummary?: T;
+      };
+  exit?:
+    | T
+    | {
+        name?: T;
+        point?: T;
+        coverage?:
+          | T
+          | {
+              region?: T;
+              province?: T;
+              locality?: T;
+              barangay?: T;
+              origin?: T;
+              id?: T;
+            };
+        coverageSummary?: T;
+      };
   description?: T;
   difficulty?:
     | T
@@ -1788,6 +1865,7 @@ export interface CategoriesSelect<T extends boolean = true> {
 export interface UsersSelect<T extends boolean = true> {
   name?: T;
   role?: T;
+  positions?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;

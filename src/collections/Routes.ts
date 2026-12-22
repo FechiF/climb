@@ -3,6 +3,7 @@ import { isAdmin, isEditor } from '../access'
 import { readRoutes, readRouteVersions, updateRoutes } from '../access/routes'
 import { aliasesField, provenanceField, restrictedField, slugField } from '../fields'
 import { guardRouteStatus } from '../hooks/guardRouteStatus'
+import { administrativeCoverageFields } from '@/plugins/ph-admin-areas'
 
 export const Routes: CollectionConfig = {
   slug: 'routes',
@@ -70,8 +71,24 @@ export const Routes: CollectionConfig = {
       type: 'select',
       options: ['out-and-back', 'traverse', 'loop', 'other'],
     },
-    { name: 'jumpOffName', type: 'text' },
-    { name: 'jumpOff', type: 'point' },
+    {
+      name: 'jumpoff',
+      type: 'group',
+      fields: [
+        { name: 'name', type: 'text' },
+        { name: 'point', type: 'point' },
+        ...administrativeCoverageFields({ name: 'coverage', label: 'Jump-off area(s)' }),
+      ],
+    },
+    {
+      name: 'exit',
+      type: 'group',
+      fields: [
+        { name: 'name', type: 'text' },
+        { name: 'point', type: 'point' },
+        ...administrativeCoverageFields({ name: 'coverage', label: 'Exit area(s)' }),
+      ],
+    },
     { name: 'description', type: 'textarea' },
     {
       name: 'difficulty',
