@@ -2,8 +2,12 @@ import type { CollectionConfig } from 'payload'
 import { isAdmin, isEditor } from '../access'
 import { readRoutes, readRouteVersions, updateRoutes } from '../access/routes'
 import { aliasesField, provenanceField, restrictedField, slugField } from '../fields'
+import { metricFields } from './gpx/summary'
+import { fillFromGpx } from '../hooks/fillFromGpx'
 import { guardRouteStatus } from '../hooks/guardRouteStatus'
 import { administrativeCoverageFields } from '@/plugins/ph-admin-areas'
+import { provenanceFromGpx } from '@/hooks/provenanceFromGpx'
+import { fillAreasFromPoints } from '@/hooks/fillAreasFromPoints'
 
 export const Routes: CollectionConfig = {
   slug: 'routes',
@@ -16,7 +20,10 @@ export const Routes: CollectionConfig = {
     delete: isAdmin,
   },
   versions: { drafts: true, maxPerDoc: 20 },
-  hooks: { beforeValidate: [guardRouteStatus] },
+  hooks: {
+    beforeValidate: [guardRouteStatus],
+    beforeChange: [fillFromGpx, fillAreasFromPoints, provenanceFromGpx],
+  },
   fields: [
     {
       name: 'name',
@@ -26,6 +33,50 @@ export const Routes: CollectionConfig = {
     },
     slugField,
     aliasesField,
+    { name: 'gpx', type: 'upload', relationTo: 'gpx-files' },
+    {
+      name: 'updatePointsFromGpx',
+      type: 'checkbox',
+      virtual: true,
+      label: 'Replace jump-off and exit points (and suggested areas) from this GPX on save',
+      admin: {
+        readOnly: false, // virtual fields are otherwise read-only
+        condition: (data) => Boolean(data?.gpx),
+      },
+    },
+    {
+      name: 'updateMetricsFromGpx',
+      type: 'checkbox',
+      virtual: true,
+      label: 'Update route metrics from this GPX on save',
+      admin: {
+        readOnly: false, // virtual fields are otherwise read-only
+        condition: (data) => Boolean(data?.gpx),
+      },
+    },
+    {
+      name: 'updateProvenanceFromGpx',
+      type: 'checkbox',
+      virtual: true,
+      label: 'Replace source and observed date from this GPX on save (clears verification)',
+      admin: { readOnly: false, condition: (data) => Boolean(data?.gpx) },
+    },
+    {
+      name: 'metrics',
+      type: 'group',
+      label: 'Route metrics',
+      admin: { description: 'Calculated from the GPX track as recorded.' },
+      fields: [
+        ...metricFields,
+        {
+          name: 'sourceGpx',
+          type: 'relationship',
+          relationTo: 'gpx-files',
+          label: 'Calculated from',
+          admin: { readOnly: true },
+        },
+      ],
+    },
     {
       name: 'routeStatus',
       type: 'select',
@@ -46,50 +97,12 @@ export const Routes: CollectionConfig = {
       options: ['main', 'side-trip'],
     },
     {
-      name: 'mountains',
-      type: 'relationship',
-      relationTo: 'mountains',
-      hasMany: true,
-      index: true,
-      admin: { description: 'Peaks in the order walked. Leave empty for river or falls trips.' },
-    },
-    {
-      name: 'branchesFrom',
-      type: 'relationship',
-      relationTo: 'routes',
-      hasMany: true,
-      admin: { condition: (data) => data?.kind === 'side-trip' },
-    },
-    {
-      name: 'junction',
-      type: 'relationship',
-      relationTo: 'waypoints',
-      admin: { condition: (data) => data?.kind === 'side-trip' },
-    },
-    {
       name: 'routeType',
       type: 'select',
       options: ['out-and-back', 'traverse', 'loop', 'other'],
     },
-    {
-      name: 'jumpoff',
-      type: 'group',
-      fields: [
-        { name: 'name', type: 'text' },
-        { name: 'point', type: 'point' },
-        ...administrativeCoverageFields({ name: 'coverage', label: 'Jump-off area(s)' }),
-      ],
-    },
-    {
-      name: 'exit',
-      type: 'group',
-      fields: [
-        { name: 'name', type: 'text' },
-        { name: 'point', type: 'point' },
-        ...administrativeCoverageFields({ name: 'coverage', label: 'Exit area(s)' }),
-      ],
-    },
     { name: 'description', type: 'textarea' },
+
     {
       name: 'difficulty',
       type: 'group',
@@ -108,7 +121,56 @@ export const Routes: CollectionConfig = {
         { name: 'rationale', type: 'textarea' },
       ],
     },
-    { name: 'gpx', type: 'upload', relationTo: 'gpx-files' },
+
+    {
+      name: 'mountains',
+      type: 'relationship',
+      relationTo: 'mountains',
+      hasMany: true,
+      index: true,
+      admin: { description: 'Peaks in the order walked. Leave empty for river or falls trips.' },
+    },
+    {
+      name: 'jumpoff',
+      type: 'group',
+      fields: [
+        { name: 'name', type: 'text' },
+        {
+          name: 'point',
+          type: 'point',
+          admin: { description: 'If blank, filled from the GPX start on save. Please verify.' },
+        },
+        ...administrativeCoverageFields({ name: 'coverage', label: 'Jump-off area(s)' }),
+      ],
+    },
+    {
+      name: 'exit',
+      type: 'group',
+      admin: {
+        condition: (data) => data?.routeType !== 'out-and-back',
+        description: 'Leave blank if the same as the jump-off.',
+      },
+      fields: [
+        { name: 'name', type: 'text' },
+        { name: 'point', type: 'point' },
+        ...administrativeCoverageFields({ name: 'coverage', label: 'Exit area(s)' }),
+      ],
+    },
+
+    {
+      name: 'branchesFrom',
+      type: 'relationship',
+      relationTo: 'routes',
+      hasMany: true,
+      admin: { condition: (data) => data?.kind === 'side-trip' },
+    },
+    {
+      name: 'junction',
+      type: 'relationship',
+      relationTo: 'waypoints',
+      admin: { condition: (data) => data?.kind === 'side-trip' },
+    },
+
     { name: 'photos', type: 'upload', relationTo: 'media', hasMany: true },
     { name: 'waypoints', type: 'join', collection: 'waypoints', on: 'routes' },
     restrictedField,

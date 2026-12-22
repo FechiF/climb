@@ -217,7 +217,8 @@ export interface Mountain {
     totalDocs?: number;
   };
   provenance?: {
-    sourceType?: ('historical-report' | 'member-observation' | 'official' | 'field-survey' | 'other') | null;
+    sourceType?:
+      ('gpx-track' | 'historical-report' | 'member-observation' | 'official' | 'field-survey' | 'other') | null;
     /**
      * Report date and row number, URL or document. Do not put email addresses or phone numbers here.
      */
@@ -443,18 +444,40 @@ export interface Route {
         id?: string | null;
       }[]
     | null;
+  gpx?: (number | null) | GpxFile;
+  updatePointsFromGpx?: boolean | null;
+  updateMetricsFromGpx?: boolean | null;
+  updateProvenanceFromGpx?: boolean | null;
+  /**
+   * Calculated from the GPX track as recorded.
+   */
+  metrics?: {
+    distanceKm?: number | null;
+    elevationGainM?: number | null;
+    elevationLossM?: number | null;
+    highestPointM?: number | null;
+    sourceGpx?: (number | null) | GpxFile;
+  };
   routeStatus: 'established' | 'planned' | 'not-viable';
   kind: 'main' | 'side-trip';
+  routeType?: ('out-and-back' | 'traverse' | 'loop' | 'other') | null;
+  description?: string | null;
+  difficulty?: {
+    /**
+     * Blank means not yet rated.
+     */
+    level?: ('1' | '2' | '3') | null;
+    rationale?: string | null;
+  };
   /**
    * Peaks in the order walked. Leave empty for river or falls trips.
    */
   mountains?: (number | Mountain)[] | null;
-  branchesFrom?: (number | Route)[] | null;
-  junction?: (number | null) | Waypoint;
-  routeType?: ('out-and-back' | 'traverse' | 'loop' | 'other') | null;
   jumpoff?: {
     name?: string | null;
     /**
+     * If blank, filled from the GPX start on save. Please verify.
+     *
      * @minItems 2
      * @maxItems 2
      */
@@ -477,6 +500,9 @@ export interface Route {
       | null;
     coverageSummary?: string | null;
   };
+  /**
+   * Leave blank if the same as the jump-off.
+   */
   exit?: {
     name?: string | null;
     /**
@@ -502,15 +528,8 @@ export interface Route {
       | null;
     coverageSummary?: string | null;
   };
-  description?: string | null;
-  difficulty?: {
-    /**
-     * Blank means not yet rated.
-     */
-    level?: ('1' | '2' | '3') | null;
-    rationale?: string | null;
-  };
-  gpx?: (number | null) | GpxFile;
+  branchesFrom?: (number | Route)[] | null;
+  junction?: (number | null) | Waypoint;
   photos?: (number | Media)[] | null;
   waypoints?: {
     docs?: (number | Waypoint)[];
@@ -522,7 +541,8 @@ export interface Route {
    */
   restricted?: boolean | null;
   provenance?: {
-    sourceType?: ('historical-report' | 'member-observation' | 'official' | 'field-survey' | 'other') | null;
+    sourceType?:
+      ('gpx-track' | 'historical-report' | 'member-observation' | 'official' | 'field-survey' | 'other') | null;
     /**
      * Report date and row number, URL or document. Do not put email addresses or phone numbers here.
      */
@@ -540,6 +560,78 @@ export interface Route {
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "gpx-files".
+ */
+export interface GpxFile {
+  id: number;
+  kind: 'recorded' | 'planned';
+  /**
+   * Blank if unknown.
+   */
+  recordedOn?: string | null;
+  recordedBy?: string | null;
+  /**
+   * Visible to editors and admins only.
+   */
+  restricted?: boolean | null;
+  stats?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  track?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  profile?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * @minItems 2
+   * @maxItems 2
+   */
+  startPoint?: [number, number] | null;
+  /**
+   * @minItems 2
+   * @maxItems 2
+   */
+  endPoint?: [number, number] | null;
+  metrics?: {
+    distanceKm?: number | null;
+    elevationGainM?: number | null;
+    elevationLossM?: number | null;
+    highestPointM?: number | null;
+  };
+  recordedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -579,7 +671,8 @@ export interface Waypoint {
    */
   restricted?: boolean | null;
   provenance?: {
-    sourceType?: ('historical-report' | 'member-observation' | 'official' | 'field-survey' | 'other') | null;
+    sourceType?:
+      ('gpx-track' | 'historical-report' | 'member-observation' | 'official' | 'field-survey' | 'other') | null;
     /**
      * Report date and row number, URL or document. Do not put email addresses or phone numbers here.
      */
@@ -629,61 +722,6 @@ export interface User {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "gpx-files".
- */
-export interface GpxFile {
-  id: number;
-  kind: 'recorded' | 'planned';
-  /**
-   * Blank if unknown.
-   */
-  recordedOn?: string | null;
-  recordedBy?: string | null;
-  /**
-   * Visible to editors and admins only.
-   */
-  restricted?: boolean | null;
-  stats?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  track?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  profile?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  updatedAt: string;
-  createdAt: string;
-  url?: string | null;
-  thumbnailURL?: string | null;
-  filename?: string | null;
-  mimeType?: string | null;
-  filesize?: number | null;
-  width?: number | null;
-  height?: number | null;
-  focalX?: number | null;
-  focalY?: number | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "contacts".
  */
 export interface Contact {
@@ -719,7 +757,8 @@ export interface Contact {
   consentOn?: string | null;
   notes?: string | null;
   provenance?: {
-    sourceType?: ('historical-report' | 'member-observation' | 'official' | 'field-survey' | 'other') | null;
+    sourceType?:
+      ('gpx-track' | 'historical-report' | 'member-observation' | 'official' | 'field-survey' | 'other') | null;
     /**
      * Report date and row number, URL or document. Do not put email addresses or phone numbers here.
      */
@@ -1499,12 +1538,30 @@ export interface RoutesSelect<T extends boolean = true> {
         name?: T;
         id?: T;
       };
+  gpx?: T;
+  updatePointsFromGpx?: T;
+  updateMetricsFromGpx?: T;
+  updateProvenanceFromGpx?: T;
+  metrics?:
+    | T
+    | {
+        distanceKm?: T;
+        elevationGainM?: T;
+        elevationLossM?: T;
+        highestPointM?: T;
+        sourceGpx?: T;
+      };
   routeStatus?: T;
   kind?: T;
-  mountains?: T;
-  branchesFrom?: T;
-  junction?: T;
   routeType?: T;
+  description?: T;
+  difficulty?:
+    | T
+    | {
+        level?: T;
+        rationale?: T;
+      };
+  mountains?: T;
   jumpoff?:
     | T
     | {
@@ -1539,14 +1596,8 @@ export interface RoutesSelect<T extends boolean = true> {
             };
         coverageSummary?: T;
       };
-  description?: T;
-  difficulty?:
-    | T
-    | {
-        level?: T;
-        rationale?: T;
-      };
-  gpx?: T;
+  branchesFrom?: T;
+  junction?: T;
   photos?: T;
   waypoints?: T;
   restricted?: T;
@@ -1634,6 +1685,17 @@ export interface GpxFilesSelect<T extends boolean = true> {
   stats?: T;
   track?: T;
   profile?: T;
+  startPoint?: T;
+  endPoint?: T;
+  metrics?:
+    | T
+    | {
+        distanceKm?: T;
+        elevationGainM?: T;
+        elevationLossM?: T;
+        highestPointM?: T;
+      };
+  recordedAt?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;

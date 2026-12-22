@@ -47,6 +47,7 @@ export const provenanceField: Field = {
       name: 'sourceType',
       type: 'select',
       options: [
+        { label: 'GPX track', value: 'gpx-track' },
         { label: 'Historical climb report', value: 'historical-report' },
         { label: 'Member observation', value: 'member-observation' },
         { label: 'Official source', value: 'official' },
