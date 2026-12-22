@@ -8,10 +8,14 @@ import { guardRouteStatus } from '../hooks/guardRouteStatus'
 import { administrativeCoverageFields } from '@/plugins/ph-admin-areas'
 import { provenanceFromGpx } from '@/hooks/provenanceFromGpx'
 import { fillAreasFromPoints } from '@/hooks/fillAreasFromPoints'
+import { photosFields } from '@/fields/photos'
 
 export const Routes: CollectionConfig = {
   slug: 'routes',
-  admin: { useAsTitle: 'name', defaultColumns: ['name', 'mountain', '_status', 'updatedAt'] },
+  admin: {
+    useAsTitle: 'name',
+    defaultColumns: ['thumbnail', 'name', 'mountain', '_status', 'updatedAt'],
+  },
   access: {
     read: readRoutes,
     readVersions: readRouteVersions,
@@ -171,7 +175,7 @@ export const Routes: CollectionConfig = {
       admin: { condition: (data) => data?.kind === 'side-trip' },
     },
 
-    { name: 'photos', type: 'upload', relationTo: 'media', hasMany: true },
+    ...photosFields({ maxRows: 10 }),
     { name: 'waypoints', type: 'join', collection: 'waypoints', on: 'routes' },
     restrictedField,
     provenanceField,

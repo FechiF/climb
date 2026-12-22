@@ -4,6 +4,7 @@ import * as migration_20261222_061430_route_admin_areas from './20261222_061430_
 import * as migration_20261222_081216_gpx_processor from './20261222_081216_gpx_processor';
 import * as migration_20261222_113024_provenance_from_gpx from './20261222_113024_provenance_from_gpx';
 import * as migration_20261222_155030_photo_metadata from './20261222_155030_photo_metadata';
+import * as migration_20261222_173016_main_photo from './20261222_173016_main_photo';
 
 export const migrations = [
   {
@@ -34,6 +35,11 @@ export const migrations = [
   {
     up: migration_20261222_155030_photo_metadata.up,
     down: migration_20261222_155030_photo_metadata.down,
-    name: '20261222_155030_photo_metadata'
+    name: '20261222_155030_photo_metadata',
+  },
+  {
+    up: migration_20261222_173016_main_photo.up,
+    down: migration_20261222_173016_main_photo.down,
+    name: '20261222_173016_main_photo'
   },
 ];

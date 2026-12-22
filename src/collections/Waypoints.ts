@@ -2,10 +2,14 @@ import type { CollectionConfig } from 'payload'
 import { isEditor } from '../access'
 import { readWaypoints } from '../access/routes'
 import { provenanceField, restrictedField } from '../fields'
+import { photosFields } from '@/fields/photos'
 
 export const Waypoints: CollectionConfig = {
   slug: 'waypoints',
-  admin: { useAsTitle: 'name', defaultColumns: ['name', 'type', 'mountain', '_status'] },
+  admin: {
+    useAsTitle: 'name',
+    defaultColumns: ['thumbnail', 'name', 'type', 'mountain', '_status'],
+  },
   access: {
     read: readWaypoints,
     readVersions: isEditor,
@@ -49,6 +53,7 @@ export const Waypoints: CollectionConfig = {
         description: 'Link every waypoint seen on a planned route, so it stays hidden too.',
       },
     },
+    ...photosFields(),
     { name: 'notes', type: 'textarea' },
     restrictedField,
     provenanceField,

@@ -211,6 +211,11 @@ export interface Mountain {
   summit?: [number, number] | null;
   description?: string | null;
   photos?: (number | Media)[] | null;
+  /**
+   * Optional. If blank, the first photo is used.
+   */
+  mainPhoto?: (number | null) | Media;
+  thumbnail?: (number | null) | Media;
   routes?: {
     docs?: (number | Route)[];
     hasNextPage?: boolean;
@@ -568,6 +573,11 @@ export interface Route {
   branchesFrom?: (number | Route)[] | null;
   junction?: (number | null) | Waypoint;
   photos?: (number | Media)[] | null;
+  /**
+   * Optional. If blank, the first photo is used.
+   */
+  mainPhoto?: (number | null) | Media;
+  thumbnail?: (number | null) | Media;
   waypoints?: {
     docs?: (number | Waypoint)[];
     hasNextPage?: boolean;
@@ -702,6 +712,12 @@ export interface Waypoint {
    * Link every waypoint seen on a planned route, so it stays hidden too.
    */
   routes?: (number | Route)[] | null;
+  photos?: (number | Media)[] | null;
+  /**
+   * Optional. If blank, the first photo is used.
+   */
+  mainPhoto?: (number | null) | Media;
+  thumbnail?: (number | null) | Media;
   notes?: string | null;
   /**
    * Visible to editors and admins only.
@@ -1519,6 +1535,8 @@ export interface MountainsSelect<T extends boolean = true> {
   summit?: T;
   description?: T;
   photos?: T;
+  mainPhoto?: T;
+  thumbnail?: T;
   routes?: T;
   provenance?:
     | T
@@ -1607,6 +1625,8 @@ export interface RoutesSelect<T extends boolean = true> {
   branchesFrom?: T;
   junction?: T;
   photos?: T;
+  mainPhoto?: T;
+  thumbnail?: T;
   waypoints?: T;
   restricted?: T;
   provenance?:
@@ -1632,6 +1652,9 @@ export interface WaypointsSelect<T extends boolean = true> {
   location?: T;
   mountain?: T;
   routes?: T;
+  photos?: T;
+  mainPhoto?: T;
+  thumbnail?: T;
   notes?: T;
   restricted?: T;
   provenance?:
