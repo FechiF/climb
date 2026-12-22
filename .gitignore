@@ -7,14 +7,15 @@ node_modules
 next-env.d.ts
 .vercel
 
+uploads
+data
+
 # Payload default media upload directory
 public/media/
 
 public/robots.txt
 public/sitemap*.xml
 
-# geojson
-public/data
 
 
 # Playwright
