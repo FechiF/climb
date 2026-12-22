@@ -18,7 +18,6 @@ export const Media: CollectionConfig = {
   fields: [
     { name: 'alt', type: 'text', required: true },
     { name: 'credit', type: 'text' },
-    { name: 'takenOn', type: 'date' },
     restrictedField,
   ],
 }

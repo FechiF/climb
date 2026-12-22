@@ -21,6 +21,7 @@ import { Mountains } from './collections/Mountains'
 import { Waypoints } from './collections/Waypoints'
 import { phAdminAreasPlugin } from './plugins/ph-admin-areas'
 import { formBuilderPlugin } from '@payloadcms/plugin-form-builder'
+import { photoMetadataPlugin } from './plugins/photo-metadata'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -84,7 +85,11 @@ export default buildConfig({
   ],
   cors: [getServerSideURL()].filter(Boolean),
   globals: [Header, Footer],
-  plugins: [formBuilderPlugin({}), phAdminAreasPlugin()],
+  plugins: [
+    formBuilderPlugin({}),
+    phAdminAreasPlugin(),
+    photoMetadataPlugin({ collections: ['media'], defaultOffset: '+08:00' }),
+  ],
   secret: process.env.PAYLOAD_SECRET,
   sharp,
   typescript: {

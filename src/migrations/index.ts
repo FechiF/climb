@@ -3,6 +3,7 @@ import * as migration_20261221_125712_users from './20261221_125712_users';
 import * as migration_20261222_061430_route_admin_areas from './20261222_061430_route_admin_areas';
 import * as migration_20261222_081216_gpx_processor from './20261222_081216_gpx_processor';
 import * as migration_20261222_113024_provenance_from_gpx from './20261222_113024_provenance_from_gpx';
+import * as migration_20261222_155030_photo_metadata from './20261222_155030_photo_metadata';
 
 export const migrations = [
   {
@@ -28,6 +29,11 @@ export const migrations = [
   {
     up: migration_20261222_113024_provenance_from_gpx.up,
     down: migration_20261222_113024_provenance_from_gpx.down,
-    name: '20261222_113024_provenance_from_gpx'
+    name: '20261222_113024_provenance_from_gpx',
+  },
+  {
+    up: migration_20261222_155030_photo_metadata.up,
+    down: migration_20261222_155030_photo_metadata.down,
+    name: '20261222_155030_photo_metadata'
   },
 ];
