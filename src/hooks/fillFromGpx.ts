@@ -1,5 +1,5 @@
 import type { CollectionBeforeChangeHook } from 'payload'
-import { metresBetween } from '../collections/gpx/summary'
+import { metresBetween } from '@/collections/gpx/summary'
 
 /** An end this close to the jump-off is treated as the same place. */
 const SAME_PLACE_M = 200

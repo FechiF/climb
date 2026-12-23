@@ -1,5 +1,5 @@
 import { APIError, type CollectionBeforeValidateHook } from 'payload'
-import { canSeePlanned, hasPosition } from '../access'
+import { canSeePlanned, hasPosition } from '@/access'
 
 /**
  * - Only the UPM geographer can change a route that is planned or not viable,

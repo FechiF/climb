@@ -1,12 +1,12 @@
 import path from 'node:path'
 import type { CollectionConfig, Field } from 'payload'
-import { isEditor } from '../../access'
-import { readGpxFiles } from '../../access/routes'
-import { restrictedField } from '../../fields'
-import { processGpxUpload } from '../../hooks/processGpxUpload'
+import { isEditor } from '@/access'
+import { readGpxFiles } from '@/access/routes'
+import { restrictedField } from '@/fields'
+import { processGpxUpload } from '@/hooks/processGpxUpload'
 import { gpxSummaryFields, summarizeGpxUpload } from './summary'
 import { setRecordedAt } from './recordedAt'
-import { CLIMB_OBJECTIVES } from '../../lib/stops/objectives'
+import { CLIMB_OBJECTIVES } from '@/lib/stops/objectives'
 
 /** Computed by the hook only; values sent by API clients are discarded. */
 const derived = (name: 'track' | 'profile' | 'stats'): Field => ({

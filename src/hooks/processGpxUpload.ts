@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import { APIError, type CollectionBeforeChangeHook } from 'payload'
-import { processGpx } from '../lib/gpx'
+import { processGpx } from '@/lib/gpx'
 
 /** Derives geometry and statistics once, from the uploaded bytes (works with any storage). */
 export const processGpxUpload: CollectionBeforeChangeHook = async ({ data, req }) => {

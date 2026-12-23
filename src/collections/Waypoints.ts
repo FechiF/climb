@@ -1,7 +1,7 @@
 import type { CollectionConfig } from 'payload'
-import { isEditor } from '../access'
-import { readWaypoints } from '../access/routes'
-import { provenanceField, restrictedField } from '../fields'
+import { isEditor } from '@/access'
+import { readWaypoints } from '@/access/routes'
+import { provenanceField, restrictedField } from '@/fields'
 import { photosFields } from '@/fields/photos'
 
 export const Waypoints: CollectionConfig = {

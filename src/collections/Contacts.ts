@@ -1,6 +1,6 @@
 import { ValidationError, type CollectionConfig } from 'payload'
-import { isEditor, readPublished } from '../access'
-import { provenanceField } from '../fields'
+import { isEditor, readPublished } from '@/access'
+import { provenanceField } from '@/fields'
 
 export const Contacts: CollectionConfig = {
   slug: 'contacts',

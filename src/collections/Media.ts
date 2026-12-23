@@ -1,7 +1,7 @@
 import path from 'node:path'
 import type { CollectionConfig } from 'payload'
-import { isEditor, readUnrestricted } from '../access'
-import { restrictedField } from '../fields'
+import { isEditor, readUnrestricted } from '@/access'
+import { restrictedField } from '@/fields'
 
 export const Media: CollectionConfig = {
   slug: 'media',

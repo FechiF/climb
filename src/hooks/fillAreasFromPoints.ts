@@ -1,5 +1,5 @@
 import type { CollectionBeforeChangeHook, CollectionSlug, PayloadRequest } from 'payload'
-import { metresBetween } from '../collections/gpx/summary'
+import { metresBetween } from '@/collections/gpx/summary'
 import { suggestAreas } from '@/plugins/ph-admin-areas/geometry'
 import { resolveSlugs } from '@/plugins/ph-admin-areas/slugs'
 

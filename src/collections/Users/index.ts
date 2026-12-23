@@ -1,5 +1,5 @@
 import type { Access, CollectionConfig } from 'payload'
-import { hasPosition, hasRole, isAdmin, isAdminField } from '../../access'
+import { hasPosition, hasRole, isAdmin, isAdminField } from '@/access'
 
 const selfOrAdmin: Access = ({ req }) => {
   if (hasRole(req.user, 'admin')) return true

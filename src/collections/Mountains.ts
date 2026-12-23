@@ -1,7 +1,7 @@
 import type { CollectionConfig } from 'payload'
-import { isAdmin, isEditor, readPublished } from '../access'
-import { aliasesField, provenanceField, slugField } from '../fields'
-import { administrativeCoverageFields } from '../plugins/ph-admin-areas'
+import { isAdmin, isEditor, readPublished } from '@/access'
+import { aliasesField, provenanceField, slugField } from '@/fields'
+import { administrativeCoverageFields } from '@/plugins/ph-admin-areas'
 import { photosFields } from '@/fields/photos'
 
 export const Mountains: CollectionConfig = {
