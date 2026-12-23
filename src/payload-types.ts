@@ -193,7 +193,10 @@ export interface Mountain {
    */
   administrativeCoverage?:
     | {
-        region: number | Region;
+        region?: (number | null) | Region;
+        /**
+         * Select the province or administrative district.
+         */
         province?: (number | null) | Province;
         locality?: (number | null) | Locality;
         barangay?: (number | null) | Barangay;
@@ -513,7 +516,10 @@ export interface Route {
      */
     coverage?:
       | {
-          region: number | Region;
+          region?: (number | null) | Region;
+          /**
+           * Select the province or administrative district.
+           */
           province?: (number | null) | Province;
           locality?: (number | null) | Locality;
           barangay?: (number | null) | Barangay;
@@ -541,7 +547,10 @@ export interface Route {
      */
     coverage?:
       | {
-          region: number | Region;
+          region?: (number | null) | Region;
+          /**
+           * Select the province or administrative district.
+           */
           province?: (number | null) | Province;
           locality?: (number | null) | Locality;
           barangay?: (number | null) | Barangay;

@@ -1,3 +1,4 @@
+//plugins/ph-admin-areas/index.ts
 import type { Plugin } from 'payload'
 import { buildAdminAreaCollections, type PhAdminAreasOptions } from './collections'
 

@@ -1,3 +1,4 @@
+//plugins/ph-admin-areas/geometry.ts
 import { sql, type MigrateUpArgs } from '@payloadcms/db-postgres'
 import type { CollectionSlug, Payload } from 'payload'
 import type { Pool } from 'pg'

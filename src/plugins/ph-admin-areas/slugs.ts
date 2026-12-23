@@ -1,3 +1,4 @@
+//plugins/ph-admin-areas/slugs.ts
 export type AreaLevel = 'region' | 'province' | 'locality' | 'barangay'
 export type AreaSlugs = Record<AreaLevel, string>
 

@@ -1,3 +1,4 @@
+//plugins/ph-admin-areas/collections.ts
 import type { CollectionConfig, CollectionSlug, Field } from 'payload'
 import { resolveSlugs, type AreaLevel, type AreaSlugs } from './slugs'
 

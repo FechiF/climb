@@ -1,3 +1,4 @@
+//plugins/ph-admin-areas/coverageField.ts
 import { APIError, Where, type CollectionSlug, type Field, type FieldHook } from 'payload'
 import { resolveSlugs, type AreaLevel, type AreaSlugs } from './slugs'
 
@@ -99,21 +100,22 @@ export function administrativeCoverageFields(opts: CoverageOptions = {}): Field[
       },
       hooks: { beforeChange: [normalizeHook(s, summaryName)] },
       fields: [
+        // Retained in the database, populated automatically by normalizeHook.
         {
           name: 'region',
           type: 'relationship',
           relationTo: s.region as CollectionSlug,
-          required: true,
+          admin: {
+            condition: () => false,
+          },
         },
         {
           name: 'province',
           type: 'relationship',
           relationTo: s.province as CollectionSlug,
           label: 'Province / District',
-          admin: { condition: (_, sd) => Boolean(sib(sd, 'region')) },
-          filterOptions: ({ siblingData }) => {
-            const region = sib(siblingData, 'region')
-            return region ? { region: { equals: region } } : true
+          admin: {
+            description: 'Select the province or administrative district.',
           },
         },
         {
