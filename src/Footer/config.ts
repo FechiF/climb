@@ -8,6 +8,7 @@ export const Footer: GlobalConfig = {
   access: {
     read: () => true,
   },
+  admin: { group: 'Content' },
   fields: [
     {
       name: 'navItems',

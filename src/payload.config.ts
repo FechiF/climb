@@ -87,7 +87,18 @@ export default buildConfig({
   cors: [getServerSideURL()].filter(Boolean),
   globals: [Header, Footer, StopRules],
   plugins: [
-    formBuilderPlugin({}),
+    formBuilderPlugin({
+      formOverrides: {
+        admin: {
+          group: 'Content',
+        },
+      },
+      formSubmissionOverrides: {
+        admin: {
+          group: 'Content',
+        },
+      },
+    }),
     phAdminAreasPlugin(),
     photoMetadataPlugin({ collections: ['media'], defaultOffset: '+08:00' }),
   ],

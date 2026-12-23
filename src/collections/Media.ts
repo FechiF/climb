@@ -20,4 +20,5 @@ export const Media: CollectionConfig = {
     { name: 'credit', type: 'text' },
     restrictedField,
   ],
+  admin: { group: 'Content' },
 }
