@@ -5,6 +5,8 @@ import * as migration_20261222_081216_gpx_processor from './20261222_081216_gpx_
 import * as migration_20261222_113024_provenance_from_gpx from './20261222_113024_provenance_from_gpx';
 import * as migration_20261222_155030_photo_metadata from './20261222_155030_photo_metadata';
 import * as migration_20261222_173016_main_photo from './20261222_173016_main_photo';
+import * as migration_20261223_180941_climb_objectives from './20261223_180941_climb_objectives';
+import * as migration_20261223_183732_stop_rules from './20261223_183732_stop_rules';
 
 export const migrations = [
   {
@@ -40,6 +42,16 @@ export const migrations = [
   {
     up: migration_20261222_173016_main_photo.up,
     down: migration_20261222_173016_main_photo.down,
-    name: '20261222_173016_main_photo'
+    name: '20261222_173016_main_photo',
+  },
+  {
+    up: migration_20261223_180941_climb_objectives.up,
+    down: migration_20261223_180941_climb_objectives.down,
+    name: '20261223_180941_climb_objectives',
+  },
+  {
+    up: migration_20261223_183732_stop_rules.up,
+    down: migration_20261223_183732_stop_rules.down,
+    name: '20261223_183732_stop_rules'
   },
 ];

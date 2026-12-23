@@ -6,6 +6,7 @@ import { restrictedField } from '../../fields'
 import { processGpxUpload } from '../../hooks/processGpxUpload'
 import { gpxSummaryFields, summarizeGpxUpload } from './summary'
 import { setRecordedAt } from './recordedAt'
+import { CLIMB_OBJECTIVES } from '../../lib/stops/objectives'
 
 /** Computed by the hook only; values sent by API clients are discarded. */
 const derived = (name: 'track' | 'profile' | 'stats'): Field => ({
@@ -37,6 +38,15 @@ export const GpxFiles: CollectionConfig = {
         { label: 'Recorded on the trail', value: 'recorded' },
         { label: 'Drawn or borrowed (not walked by UPM)', value: 'planned' },
       ],
+    },
+    {
+      name: 'objective',
+      type: 'select',
+      options: [...CLIMB_OBJECTIVES],
+      admin: {
+        description: 'Climb objective. Only "Training Climb" allows lecture stops to be inferred.',
+        condition: (data) => data?.kind === 'recorded',
+      },
     },
     { name: 'recordedOn', type: 'date', admin: { description: 'Blank if unknown.' } },
     { name: 'recordedBy', type: 'text' },

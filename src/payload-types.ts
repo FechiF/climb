@@ -127,10 +127,12 @@ export interface Config {
   globals: {
     header: Header;
     footer: Footer;
+    'stop-rules': StopRule;
   };
   globalsSelect: {
     header: HeaderSelect<false> | HeaderSelect<true>;
     footer: FooterSelect<false> | FooterSelect<true>;
+    'stop-rules': StopRulesSelect<false> | StopRulesSelect<true>;
   };
   locale: null;
   widgets: {
@@ -615,6 +617,10 @@ export interface Route {
 export interface GpxFile {
   id: number;
   kind: 'recorded' | 'planned';
+  /**
+   * Climb objective. Only "Training Climb" allows lecture stops to be inferred.
+   */
+  objective?: ('Training Climb' | 'Induction' | 'Talikasan' | 'Recreation/Fun' | 'Exploration' | 'Friendship') | null;
   /**
    * Blank if unknown.
    */
@@ -1710,6 +1716,7 @@ export interface ContactsSelect<T extends boolean = true> {
  */
 export interface GpxFilesSelect<T extends boolean = true> {
   kind?: T;
+  objective?: T;
   recordedOn?: T;
   recordedBy?: T;
   restricted?: T;
@@ -2334,6 +2341,28 @@ export interface Footer {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "stop-rules".
+ */
+export interface StopRule {
+  id: number;
+  regroupMaxMin: number;
+  restMaxMin: number;
+  /**
+   * Longer stops count as lectures on training climbs, otherwise as long rests.
+   */
+  longRestMaxMin: number;
+  campMinMin: number;
+  /**
+   * Philippine time.
+   */
+  nightStartHour: number;
+  nightEndHour: number;
+  minNightOverlapMin: number;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "header_select".
  */
 export interface HeaderSelect<T extends boolean = true> {
@@ -2374,6 +2403,22 @@ export interface FooterSelect<T extends boolean = true> {
             };
         id?: T;
       };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "stop-rules_select".
+ */
+export interface StopRulesSelect<T extends boolean = true> {
+  regroupMaxMin?: T;
+  restMaxMin?: T;
+  longRestMaxMin?: T;
+  campMinMin?: T;
+  nightStartHour?: T;
+  nightEndHour?: T;
+  minNightOverlapMin?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
