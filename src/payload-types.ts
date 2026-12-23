@@ -490,27 +490,9 @@ export interface Route {
   updatePointsFromGpx?: boolean | null;
   updateMetricsFromGpx?: boolean | null;
   updateProvenanceFromGpx?: boolean | null;
-  /**
-   * Calculated from the GPX track as recorded.
-   */
-  metrics?: {
-    distanceKm?: number | null;
-    elevationGainM?: number | null;
-    elevationLossM?: number | null;
-    highestPointM?: number | null;
-    sourceGpx?: (number | null) | GpxFile;
-  };
-  routeStatus: 'established' | 'planned' | 'not-viable';
   kind: 'main' | 'side-trip';
   routeType?: ('out-and-back' | 'traverse' | 'loop' | 'other') | null;
   description?: string | null;
-  difficulty?: {
-    /**
-     * Blank means not yet rated.
-     */
-    level?: ('1' | '2' | '3') | null;
-    rationale?: string | null;
-  };
   /**
    * Peaks in the order walked. Leave empty for river or falls trips.
    */
@@ -572,12 +554,6 @@ export interface Route {
   };
   branchesFrom?: (number | Route)[] | null;
   junction?: (number | null) | Waypoint;
-  photos?: (number | Media)[] | null;
-  /**
-   * Optional. If blank, the first photo is used.
-   */
-  mainPhoto?: (number | null) | Media;
-  thumbnail?: (number | null) | Media;
   waypoints?: {
     docs?: (number | Waypoint)[];
     hasNextPage?: boolean;
@@ -587,6 +563,12 @@ export interface Route {
    * Visible to editors and admins only.
    */
   restricted?: boolean | null;
+  photos?: (number | Media)[] | null;
+  /**
+   * Optional. If blank, the first photo is used.
+   */
+  mainPhoto?: (number | null) | Media;
+  thumbnail?: (number | null) | Media;
   provenance?: {
     sourceType?:
       ('gpx-track' | 'historical-report' | 'member-observation' | 'official' | 'field-survey' | 'other') | null;
@@ -603,6 +585,24 @@ export interface Route {
      */
     verifiedOn?: string | null;
     verifiedBy?: (number | null) | User;
+  };
+  routeStatus: 'established' | 'planned' | 'not-viable';
+  /**
+   * Calculated from the GPX track as recorded.
+   */
+  metrics?: {
+    distanceKm?: number | null;
+    elevationGainM?: number | null;
+    elevationLossM?: number | null;
+    highestPointM?: number | null;
+    sourceGpx?: (number | null) | GpxFile;
+  };
+  difficulty?: {
+    /**
+     * Blank means not yet rated.
+     */
+    level?: ('1' | '2' | '3') | null;
+    rationale?: string | null;
   };
   updatedAt: string;
   createdAt: string;
@@ -1568,25 +1568,9 @@ export interface RoutesSelect<T extends boolean = true> {
   updatePointsFromGpx?: T;
   updateMetricsFromGpx?: T;
   updateProvenanceFromGpx?: T;
-  metrics?:
-    | T
-    | {
-        distanceKm?: T;
-        elevationGainM?: T;
-        elevationLossM?: T;
-        highestPointM?: T;
-        sourceGpx?: T;
-      };
-  routeStatus?: T;
   kind?: T;
   routeType?: T;
   description?: T;
-  difficulty?:
-    | T
-    | {
-        level?: T;
-        rationale?: T;
-      };
   mountains?: T;
   jumpoff?:
     | T
@@ -1624,11 +1608,11 @@ export interface RoutesSelect<T extends boolean = true> {
       };
   branchesFrom?: T;
   junction?: T;
+  waypoints?: T;
+  restricted?: T;
   photos?: T;
   mainPhoto?: T;
   thumbnail?: T;
-  waypoints?: T;
-  restricted?: T;
   provenance?:
     | T
     | {
@@ -1637,6 +1621,22 @@ export interface RoutesSelect<T extends boolean = true> {
         observedOn?: T;
         verifiedOn?: T;
         verifiedBy?: T;
+      };
+  routeStatus?: T;
+  metrics?:
+    | T
+    | {
+        distanceKm?: T;
+        elevationGainM?: T;
+        elevationLossM?: T;
+        highestPointM?: T;
+        sourceGpx?: T;
+      };
+  difficulty?:
+    | T
+    | {
+        level?: T;
+        rationale?: T;
       };
   updatedAt?: T;
   createdAt?: T;

@@ -65,34 +65,7 @@ export const Routes: CollectionConfig = {
       label: 'Replace source and observed date from this GPX on save (clears verification)',
       admin: { readOnly: false, condition: (data) => Boolean(data?.gpx) },
     },
-    {
-      name: 'metrics',
-      type: 'group',
-      label: 'Route metrics',
-      admin: { description: 'Calculated from the GPX track as recorded.' },
-      fields: [
-        ...metricFields,
-        {
-          name: 'sourceGpx',
-          type: 'relationship',
-          relationTo: 'gpx-files',
-          label: 'Calculated from',
-          admin: { readOnly: true },
-        },
-      ],
-    },
-    {
-      name: 'routeStatus',
-      type: 'select',
-      required: true,
-      index: true,
-      options: [
-        { label: 'Established', value: 'established' },
-        { label: 'Planned', value: 'planned' },
-        { label: 'Not viable', value: 'not-viable' },
-      ],
-      admin: { position: 'sidebar' },
-    },
+
     {
       name: 'kind',
       type: 'select',
@@ -106,25 +79,6 @@ export const Routes: CollectionConfig = {
       options: ['out-and-back', 'traverse', 'loop', 'other'],
     },
     { name: 'description', type: 'textarea' },
-
-    {
-      name: 'difficulty',
-      type: 'group',
-      fields: [
-        {
-          name: 'level',
-          type: 'select',
-          options: [
-            { label: 'Level 1', value: '1' },
-            { label: 'Level 2', value: '2' },
-            { label: 'Level 3', value: '3' },
-          ],
-          index: true,
-          admin: { description: 'Blank means not yet rated.' },
-        },
-        { name: 'rationale', type: 'textarea' },
-      ],
-    },
 
     {
       name: 'mountains',
@@ -175,9 +129,59 @@ export const Routes: CollectionConfig = {
       admin: { condition: (data) => data?.kind === 'side-trip' },
     },
 
-    ...photosFields({ maxRows: 10 }),
     { name: 'waypoints', type: 'join', collection: 'waypoints', on: 'routes' },
     restrictedField,
+    ...photosFields({ maxRows: 10 }),
     provenanceField,
+
+    {
+      name: 'routeStatus',
+      type: 'select',
+      required: true,
+      index: true,
+      options: [
+        { label: 'Established', value: 'established' },
+        { label: 'Planned', value: 'planned' },
+        { label: 'Not viable', value: 'not-viable' },
+      ],
+      admin: { position: 'sidebar' },
+    },
+
+    {
+      name: 'metrics',
+      type: 'group',
+      label: 'Route metrics',
+      admin: { description: 'Calculated from the GPX track as recorded.', position: 'sidebar' },
+      fields: [
+        ...metricFields,
+        {
+          name: 'sourceGpx',
+          type: 'relationship',
+          relationTo: 'gpx-files',
+          label: 'Calculated from',
+          admin: { readOnly: true },
+        },
+      ],
+    },
+
+    {
+      name: 'difficulty',
+      type: 'group',
+      fields: [
+        {
+          name: 'level',
+          type: 'select',
+          options: [
+            { label: 'Level 1', value: '1' },
+            { label: 'Level 2', value: '2' },
+            { label: 'Level 3', value: '3' },
+          ],
+          index: true,
+          admin: { description: 'Blank means not yet rated.' },
+        },
+        { name: 'rationale', type: 'textarea' },
+      ],
+      admin: { position: 'sidebar' },
+    },
   ],
 }
