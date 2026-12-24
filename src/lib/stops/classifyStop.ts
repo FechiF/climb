@@ -1,3 +1,4 @@
+// lib/stops/classifyStop.ts
 import { TRAINING_OBJECTIVE } from './objectives'
 import { DEFAULT_STOP_RULES, nightLengthMin, type StopRules } from './rules'
 

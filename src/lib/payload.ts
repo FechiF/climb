@@ -1,3 +1,4 @@
+// lib/payload.ts
 import 'server-only'
 
 import { getPayload } from 'payload'

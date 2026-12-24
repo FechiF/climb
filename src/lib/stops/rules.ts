@@ -1,3 +1,4 @@
+// lib/stops/rules.ts
 /** Pure module: safe to import in the browser for offline use. */
 export type StopRules = {
   regroupMaxMin: number

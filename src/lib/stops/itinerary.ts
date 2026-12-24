@@ -1,3 +1,4 @@
+// lib/stops/itinerary.ts
 import { randomUUID } from 'node:crypto'
 
 /** Server utilities for itinerary stops. Times are day number + Philippine local time. */

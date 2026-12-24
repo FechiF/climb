@@ -1,3 +1,4 @@
+// lib/stops/objectives.ts
 /** Labels from the climb report form. One-off event labels are not included. */
 export const CLIMB_OBJECTIVES = [
   'Training Climb',

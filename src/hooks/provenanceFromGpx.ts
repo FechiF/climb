@@ -1,7 +1,7 @@
 import type { CollectionBeforeChangeHook } from 'payload'
 
 // Keep the Philippine calendar date (UTC+8), stored at noon UTC
-const manilaDay = (iso: string) =>
+export const manilaDay = (iso: string) =>
   `${new Date(Date.parse(iso) + 8 * 3_600_000).toISOString().slice(0, 10)}T12:00:00.000Z`
 
 export const provenanceFromGpx: CollectionBeforeChangeHook = async ({ data, originalDoc, req }) => {

@@ -1,3 +1,4 @@
+// lib/gpx.ts
 import { XMLParser } from 'fast-xml-parser'
 
 /** Framework-free GPX processing, so it can also run in the browser or in scripts. */
@@ -51,7 +52,9 @@ function parseSegments(xml: string): RawPoint[][] {
   }).parse(xml, true)?.gpx
   if (!gpx) throw new Error('This is not a GPX file.')
 
-  let raw: any[][] = list<any>(gpx.trk).flatMap((t) => list<any>(t.trkseg).map((s) => list(s.trkpt)))
+  let raw: any[][] = list<any>(gpx.trk).flatMap((t) =>
+    list<any>(t.trkseg).map((s) => list(s.trkpt)),
+  )
   if (!raw.some((s) => s.length > 1)) raw = list<any>(gpx.rte).map((r) => list(r.rtept))
 
   const segments = raw
