@@ -1,8 +1,9 @@
 import type { CollectionConfig } from 'payload'
-import { isEditor } from '@/access'
-import { readWaypoints } from '@/access/routes'
-import { provenanceField, restrictedField } from '@/fields'
+import { isEditor } from '../access'
+import { readWaypoints } from '../access/routes'
+import { provenanceField, restrictedField } from '../fields'
 import { photosFields } from '@/fields/photos'
+import { uuidField } from '@/fields/uuid'
 
 export const Waypoints: CollectionConfig = {
   slug: 'waypoints',
@@ -20,6 +21,7 @@ export const Waypoints: CollectionConfig = {
   versions: { drafts: true, maxPerDoc: 20 },
   fields: [
     { name: 'name', type: 'text', required: true },
+    uuidField,
     {
       name: 'type',
       type: 'select',

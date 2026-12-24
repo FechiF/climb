@@ -51,7 +51,7 @@ const findRoutes = async (req: PayloadRequest, where: Where, draft = false) =>
   ).docs
 
 /** Routes that are planned or not viable, either as published or in their latest draft. */
-const findHiddenRoutes = async (req: PayloadRequest) => [
+export const findHiddenRoutes = async (req: PayloadRequest) => [
   ...(await findRoutes(req, hiddenStatus)),
   ...(await findRoutes(req, hiddenStatus, true)),
 ]
@@ -90,3 +90,61 @@ export const readWaypoints: Access = async ({ req }): Promise<boolean | Where> =
   }
   return base.length ? { and: base } : true
 }
+
+/**
+ * An itinerary is visible only if its route and every waypoint in it are visible,
+ * in both the published and the latest draft version of the itinerary.
+ */
+export const readItineraries: Access = async (args): Promise<boolean | Where> => {
+  const { req } = args
+  if (!req.user) return false
+  const editor = hasRole(req.user, 'admin', 'editor')
+  const planned = canSeePlanned(req.user)
+  const and: Where[] = editor ? [] : [published, unrestricted]
+
+  if (!editor) {
+    const visible = await findRoutes(req, publicRoute)
+    if (planned)
+      visible.push(...(await findRoutes(req, { and: [hiddenStatus, unrestricted] }, true)))
+    and.push({ route: { in: orNone(ids(visible)) } })
+  }
+  if (!planned) {
+    // A deleted route leaves no way to tell whether it was hidden.
+    and.push({ route: { exists: true } })
+    const hidden = ids(await findHiddenRoutes(req))
+    if (hidden.length) and.push({ route: { not_in: hidden } })
+  }
+
+  const waypointAccess = await readWaypoints(args)
+  if (waypointAccess === false) return false
+  if (waypointAccess !== true) {
+    const find = { collection: 'waypoints', depth: 0, pagination: false } as const
+    const visible = new Set(ids((await req.payload.find({ ...find, where: waypointAccess })).docs))
+    const concealed = ids((await req.payload.find(find)).docs).filter((id) => !visible.has(id))
+    if (concealed.length) {
+      const query = {
+        collection: 'itineraries',
+        where: { 'stops.waypoint': { in: concealed } } as Where,
+        depth: 0,
+        pagination: false,
+      } as const
+      const blocked = ids([
+        ...(await req.payload.find(query)).docs,
+        ...(await req.payload.find({ ...query, draft: true })).docs,
+      ])
+      if (blocked.length) and.push({ id: { not_in: blocked } })
+    }
+  }
+  return and.length ? { and } : true
+}
+
+/** Editors can change only the itineraries they can see. */
+export const updateItineraries: Access = (args) =>
+  hasRole(args.req.user, 'admin', 'editor') ? readItineraries(args) : false
+
+export const deleteItineraries: Access = (args) =>
+  hasRole(args.req.user, 'admin') ? readItineraries(args) : false
+
+/** Old versions can name routes and waypoints that were hidden then. */
+export const readItineraryVersions: Access = ({ req }) =>
+  hasRole(req.user, 'admin', 'editor') && canSeePlanned(req.user)

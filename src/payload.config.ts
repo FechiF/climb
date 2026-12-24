@@ -23,6 +23,7 @@ import { phAdminAreasPlugin } from './plugins/ph-admin-areas'
 import { formBuilderPlugin } from '@payloadcms/plugin-form-builder'
 import { photoMetadataPlugin } from './plugins/photo-metadata'
 import { StopRules } from './globals/StopRules'
+import { Itineraries } from './collections/Itineraries'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -75,6 +76,7 @@ export default buildConfig({
   collections: [
     Mountains,
     Routes,
+    Itineraries,
     Waypoints,
     Contacts,
     GpxFiles,

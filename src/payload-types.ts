@@ -69,6 +69,7 @@ export interface Config {
   collections: {
     mountains: Mountain;
     routes: Route;
+    itineraries: Itinerary;
     waypoints: Waypoint;
     contacts: Contact;
     'gpx-files': GpxFile;
@@ -100,6 +101,7 @@ export interface Config {
   collectionsSelect: {
     mountains: MountainsSelect<false> | MountainsSelect<true>;
     routes: RoutesSelect<false> | RoutesSelect<true>;
+    itineraries: ItinerariesSelect<false> | ItinerariesSelect<true>;
     waypoints: WaypointsSelect<false> | WaypointsSelect<true>;
     contacts: ContactsSelect<false> | ContactsSelect<true>;
     'gpx-files': GpxFilesSelect<false> | GpxFilesSelect<true>;
@@ -702,6 +704,7 @@ export interface GpxFile {
 export interface Waypoint {
   id: number;
   name: string;
+  uuid?: string | null;
   type:
     | 'summit'
     | 'jump-off'
@@ -755,6 +758,54 @@ export interface Waypoint {
     verifiedOn?: string | null;
     verifiedBy?: (number | null) | User;
   };
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "itineraries".
+ */
+export interface Itinerary {
+  id: number;
+  title: string;
+  route: number | Route;
+  /**
+   * Visible to editors and admins only.
+   */
+  restricted?: boolean | null;
+  /**
+   * In the order walked.
+   */
+  stops?:
+    | {
+        waypoint?: (number | null) | Waypoint;
+        waypointUuid?: string | null;
+        planned?: {
+          arrivalDay?: number | null;
+          arrivalTime?: string | null;
+          departureDay?: number | null;
+          departureTime?: string | null;
+        };
+        actual?: {
+          uuid?: string | null;
+          arrivalDay?: number | null;
+          arrivalTime?: string | null;
+          departureDay?: number | null;
+          departureTime?: string | null;
+        };
+        /**
+         * Calculated values. Recalculating never changes actual times.
+         */
+        estimate?: {
+          travelMin?: number | null;
+          durationMin?: number | null;
+          stopType?: ('regroup' | 'rest' | 'long-rest' | 'lecture' | 'camp' | 'water' | 'summit') | null;
+          campConfidence?: ('high' | 'low') | null;
+        };
+        id?: string | null;
+      }[]
+    | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -1425,6 +1476,10 @@ export interface PayloadLockedDocument {
         value: number | Route;
       } | null)
     | ({
+        relationTo: 'itineraries';
+        value: number | Itinerary;
+      } | null)
+    | ({
         relationTo: 'waypoints';
         value: number | Waypoint;
       } | null)
@@ -1659,10 +1714,55 @@ export interface RoutesSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "itineraries_select".
+ */
+export interface ItinerariesSelect<T extends boolean = true> {
+  title?: T;
+  route?: T;
+  restricted?: T;
+  stops?:
+    | T
+    | {
+        waypoint?: T;
+        waypointUuid?: T;
+        planned?:
+          | T
+          | {
+              arrivalDay?: T;
+              arrivalTime?: T;
+              departureDay?: T;
+              departureTime?: T;
+            };
+        actual?:
+          | T
+          | {
+              uuid?: T;
+              arrivalDay?: T;
+              arrivalTime?: T;
+              departureDay?: T;
+              departureTime?: T;
+            };
+        estimate?:
+          | T
+          | {
+              travelMin?: T;
+              durationMin?: T;
+              stopType?: T;
+              campConfidence?: T;
+            };
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "waypoints_select".
  */
 export interface WaypointsSelect<T extends boolean = true> {
   name?: T;
+  uuid?: T;
   type?: T;
   location?: T;
   mountain?: T;
