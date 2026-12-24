@@ -787,23 +787,46 @@ export interface Itinerary {
   id: number;
   title: string;
   route: number | Route;
+  startDate?: string | null;
   /**
    * Visible to editors and admins only.
    */
   restricted?: boolean | null;
   /**
-   * In the order walked.
+   * The timeline, in order. Use 24-hour times (13:30).
+   */
+  entries?:
+    | {
+        day: number;
+        time: string;
+        kind: 'depart' | 'arrive' | 'activity';
+        activity: string;
+        waypoint?: (number | null) | Waypoint;
+        /**
+         * For places without a waypoint, such as a bus station.
+         */
+        placeName?: string | null;
+        waypointUuid?: string | null;
+        notes?: string | null;
+        actualDay?: number | null;
+        actualTime?: string | null;
+        estimate?: {
+          travelMin?: number | null;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Checked on save. Nothing is corrected for you.
+   */
+  timeWarnings?: string | null;
+  /**
+   * Detected from GPX, in the order walked.
    */
   stops?:
     | {
         waypoint?: (number | null) | Waypoint;
         waypointUuid?: string | null;
-        planned?: {
-          arrivalDay?: number | null;
-          arrivalTime?: string | null;
-          departureDay?: number | null;
-          departureTime?: string | null;
-        };
         actual?: {
           uuid?: string | null;
           arrivalDay?: number | null;
@@ -815,7 +838,6 @@ export interface Itinerary {
          * Calculated values. Recalculating never changes actual times.
          */
         estimate?: {
-          travelMin?: number | null;
           durationMin?: number | null;
           stopType?: ('regroup' | 'rest' | 'long-rest' | 'lecture' | 'camp' | 'water' | 'summit') | null;
           campConfidence?: ('high' | 'low') | null;
@@ -1771,20 +1793,34 @@ export interface RoutesSelect<T extends boolean = true> {
 export interface ItinerariesSelect<T extends boolean = true> {
   title?: T;
   route?: T;
+  startDate?: T;
   restricted?: T;
+  entries?:
+    | T
+    | {
+        day?: T;
+        time?: T;
+        kind?: T;
+        activity?: T;
+        waypoint?: T;
+        placeName?: T;
+        waypointUuid?: T;
+        notes?: T;
+        actualDay?: T;
+        actualTime?: T;
+        estimate?:
+          | T
+          | {
+              travelMin?: T;
+            };
+        id?: T;
+      };
+  timeWarnings?: T;
   stops?:
     | T
     | {
         waypoint?: T;
         waypointUuid?: T;
-        planned?:
-          | T
-          | {
-              arrivalDay?: T;
-              arrivalTime?: T;
-              departureDay?: T;
-              departureTime?: T;
-            };
         actual?:
           | T
           | {
@@ -1797,7 +1833,6 @@ export interface ItinerariesSelect<T extends boolean = true> {
         estimate?:
           | T
           | {
-              travelMin?: T;
               durationMin?: T;
               stopType?: T;
               campConfidence?: T;

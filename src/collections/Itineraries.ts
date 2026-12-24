@@ -1,15 +1,15 @@
 import type { CollectionConfig, Field } from 'payload'
-import { isEditor } from '../access'
+import { isEditor } from '@/access'
 import {
   deleteItineraries,
   readItineraries,
   readItineraryVersions,
   updateItineraries,
-} from '../access/routes'
-import { restrictedField } from '../fields'
-import { guardItinerary } from '../hooks/guardItinerary'
-import { prepareStops } from '../hooks/prepareStops'
-import { plannedStopsOnly, TIME_PATTERN } from '../lib/stops/itinerary'
+} from '@/access/routes'
+import { restrictedField } from '@/fields'
+import { guardItinerary } from '@/hooks/guardItinerary'
+import { prepareStops } from '@/hooks/prepareStops'
+import { planEntriesOnly, timeWarnings, TIME_PATTERN } from '@/lib/stops/itinerary'
 
 const day = (name: string, label: string): Field => ({ name, type: 'number', label, min: 1 })
 
@@ -18,8 +18,9 @@ const time = (name: string, label: string): Field => ({
   type: 'text',
   label,
   admin: { placeholder: 'HH:MM' },
-  validate: (value: string | null | undefined) =>
-    !value || TIME_PATTERN.test(value) || 'Use 24-hour HH:MM.',
+  // A custom validator replaces Payload's own, so `required` is checked here.
+  validate: (value: string | null | undefined, { required }: { required?: boolean }) =>
+    value ? TIME_PATTERN.test(value) || 'Use 24-hour HH:MM.' : !required || 'Enter a time.',
 })
 
 const timeFields = (): Field[] => [
@@ -48,16 +49,86 @@ export const Itineraries: CollectionConfig = {
   fields: [
     { name: 'title', type: 'text', required: true },
     { name: 'route', type: 'relationship', relationTo: 'routes', required: true, index: true },
+    {
+      name: 'startDate',
+      type: 'date',
+      label: 'Start date (Day 1)',
+      admin: { date: { pickerAppearance: 'dayOnly' }, position: 'sidebar' },
+      hooks: { beforeDuplicate: [() => null] },
+    },
     restrictedField,
+    {
+      name: 'entries',
+      type: 'array',
+      labels: { singular: 'Entry', plural: 'Entries' },
+      admin: { description: 'The timeline, in order. Use 24-hour times (13:30).' },
+      hooks: { beforeDuplicate: [({ value }) => planEntriesOnly(value)] },
+      fields: [
+        {
+          type: 'row',
+          fields: [
+            { ...day('day', 'Day'), required: true } as Field,
+            { ...time('time', 'Time'), required: true } as Field,
+            {
+              name: 'kind',
+              type: 'select',
+              required: true,
+              defaultValue: 'activity',
+              options: ['depart', 'arrive', 'activity'],
+            },
+          ],
+        },
+        { name: 'activity', type: 'text', required: true },
+        {
+          type: 'row',
+          fields: [
+            { name: 'waypoint', type: 'relationship', relationTo: 'waypoints' },
+            {
+              name: 'placeName',
+              type: 'text',
+              admin: { description: 'For places without a waypoint, such as a bus station.' },
+            },
+          ],
+        },
+        { name: 'waypointUuid', type: 'text', index: true, admin: computed },
+        { name: 'notes', type: 'textarea' },
+        {
+          type: 'row',
+          fields: [day('actualDay', 'Actual day'), time('actualTime', 'Actual time')],
+        },
+        {
+          name: 'estimate',
+          type: 'group',
+          fields: [
+            {
+              name: 'travelMin',
+              type: 'number',
+              label: 'Estimated trail time (min)',
+              min: 0,
+              admin: computed,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      name: 'timeWarnings',
+      type: 'textarea',
+      virtual: true,
+      admin: { readOnly: true, description: 'Checked on save. Nothing is corrected for you.' },
+      hooks: {
+        afterRead: [({ siblingData }) => timeWarnings(siblingData.entries ?? []).join('\n')],
+      },
+    },
     {
       name: 'stops',
       type: 'array',
-      admin: { description: 'In the order walked.' },
-      hooks: { beforeDuplicate: [({ value }) => plannedStopsOnly(value)] },
+      label: 'Recorded stops',
+      admin: { description: 'Detected from GPX, in the order walked.' },
+      hooks: { beforeDuplicate: [() => []] },
       fields: [
         { name: 'waypoint', type: 'relationship', relationTo: 'waypoints' },
         { name: 'waypointUuid', type: 'text', index: true, admin: computed },
-        { name: 'planned', type: 'group', fields: timeFields() },
         {
           name: 'actual',
           type: 'group',
@@ -68,7 +139,6 @@ export const Itineraries: CollectionConfig = {
           type: 'group',
           admin: { description: 'Calculated values. Recalculating never changes actual times.' },
           fields: [
-            { name: 'travelMin', type: 'number', label: 'Travel from previous stop (min)', min: 0 },
             { name: 'durationMin', type: 'number', label: 'Stop duration (min)', min: 0 },
             {
               name: 'stopType',

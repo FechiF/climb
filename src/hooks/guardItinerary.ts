@@ -21,8 +21,11 @@ export const guardItinerary: CollectionBeforeValidateHook = async ({ data, origi
     if (hidden.some((r) => r.id === route)) deny()
   }
 
-  const stops: { waypoint?: unknown }[] = data?.stops ?? originalDoc?.stops ?? []
-  const used = [...new Set(stops.map((s) => relationId(s.waypoint)).filter(Boolean))]
+  const rows: { waypoint?: unknown }[] = [
+    ...(data?.entries ?? originalDoc?.entries ?? []),
+    ...(data?.stops ?? originalDoc?.stops ?? []),
+  ]
+  const used = [...new Set(rows.map((row) => relationId(row.waypoint)).filter(Boolean))]
   if (!used.length) return data
 
   const access = await readWaypoints({ req })

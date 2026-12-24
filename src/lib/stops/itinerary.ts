@@ -1,4 +1,3 @@
-// lib/stops/itinerary.ts
 import { randomUUID } from 'node:crypto'
 
 /** Server utilities for itinerary stops. Times are day number + Philippine local time. */
@@ -13,9 +12,24 @@ export type ItineraryStop = {
   id?: string | null
   waypoint?: unknown
   waypointUuid?: string | null
-  planned?: StopTimes | null
   actual?: (StopTimes & { uuid?: string | null }) | null
   estimate?: Record<string, unknown> | null
+}
+
+/** One timeline row, as planned or as typed from a climb report. */
+export type ItineraryEntry = {
+  id?: string | null
+  day?: number | null
+  time?: string | null
+  kind?: 'depart' | 'arrive' | 'activity' | null
+  activity?: string | null
+  waypoint?: unknown
+  waypointUuid?: string | null
+  placeName?: string | null
+  notes?: string | null
+  actualDay?: number | null
+  actualTime?: string | null
+  estimate?: { travelMin?: number | null } | null
 }
 
 export const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/
@@ -43,25 +57,57 @@ export function stopDurationMin(times?: StopTimes | null): number | null {
 const hasTimes = (t?: StopTimes | null) =>
   Boolean(t && (t.arrivalDay || t.arrivalTime || t.departureDay || t.departureTime))
 
-/** Returns why the stops are invalid, or null. */
+const badDay = (day?: number | null) => day != null && !(Number.isInteger(day) && day >= 1)
+const badTime = (time?: string | null) => Boolean(time) && !TIME_PATTERN.test(time!)
+
+/** Returns why the timeline rows are invalid, or null. Order is never checked here. */
+export function entriesError(entries: ItineraryEntry[]): string | null {
+  for (const [i, e] of entries.entries()) {
+    const label = `Entry ${i + 1}`
+    if (badDay(e.day) || badDay(e.actualDay)) return `${label}: days are whole numbers from 1.`
+    if (badTime(e.time) || badTime(e.actualTime)) return `${label}: use 24-hour HH:MM.`
+    if (Boolean(e.actualDay) !== Boolean(e.actualTime)) {
+      return `${label}: enter both the actual day and time.`
+    }
+  }
+  return null
+}
+
+/** Points out times that go backwards. Nothing is reordered or corrected. */
+export function timeWarnings(entries: ItineraryEntry[]): string[] {
+  const warnings: string[] = []
+  for (const [label, dayKey, timeKey] of [
+    ['planned', 'day', 'time'],
+    ['actual', 'actualDay', 'actualTime'],
+  ] as const) {
+    let last: { row: number; at: number; text: string } | null = null
+    entries.forEach((e, i) => {
+      const at = toMinutes(e[dayKey], e[timeKey])
+      if (at === null) return
+      const text = `Day ${e[dayKey]} ${e[timeKey]}`
+      if (last && at < last.at) {
+        warnings.push(
+          `Entry ${i + 1} (${label} ${text}) is earlier than entry ${last.row} (${last.text}).`,
+        )
+      }
+      last = { row: i + 1, at, text }
+    })
+  }
+  return warnings
+}
+
+/** Returns why the recorded stops are invalid, or null. */
 export function stopsError(stops: ItineraryStop[]): string | null {
   for (const [i, stop] of stops.entries()) {
     const label = `Stop ${i + 1}`
-    if (!relationId(stop.waypoint) && !hasTimes(stop.actual)) {
-      return `${label} needs a waypoint or actual times.`
+    const t = stop.actual
+    const from = toMinutes(t?.arrivalDay, t?.arrivalTime)
+    const to = toMinutes(t?.departureDay, t?.departureTime)
+    if (from === null || to === null) return `${label} needs arrival and departure day and time.`
+    if (badDay(t?.arrivalDay) || badDay(t?.departureDay)) {
+      return `${label}: days are whole numbers from 1.`
     }
-    for (const t of [stop.planned, stop.actual]) {
-      if (!t) continue
-      for (const [day, time] of [
-        [t.arrivalDay, t.arrivalTime],
-        [t.departureDay, t.departureTime],
-      ] as const) {
-        if (Boolean(day) !== Boolean(time)) return `${label}: enter both the day and the time.`
-        if (day && toMinutes(day, time) === null) return `${label}: use a whole day and HH:MM.`
-        if (day && !Number.isInteger(day)) return `${label}: use a whole day and HH:MM.`
-      }
-      if ((stopDurationMin(t) ?? 0) < 0) return `${label} departs before it arrives.`
-    }
+    if (to < from) return `${label} departs before it arrives.`
   }
   return null
 }
@@ -106,9 +152,14 @@ export function assignStopIds(
   })
 }
 
-/** A duplicated itinerary is a new plan: observations and estimates are not copied. */
-export function plannedStopsOnly(stops: ItineraryStop[] = []): ItineraryStop[] {
-  return stops
-    .filter((s) => relationId(s.waypoint) && (hasTimes(s.planned) || !hasTimes(s.actual)))
-    .map(({ waypoint, planned }) => ({ waypoint, planned }))
-}
+/** A duplicated itinerary is a new plan: what happened last time is not copied. */
+export const planEntriesOnly = (entries: ItineraryEntry[] = []): ItineraryEntry[] =>
+  entries.map(({ day, time, kind, activity, waypoint, placeName, notes }) => ({
+    day,
+    time,
+    kind,
+    activity,
+    waypoint,
+    placeName,
+    notes,
+  }))
