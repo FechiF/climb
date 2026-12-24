@@ -9,6 +9,8 @@ import * as migration_20261223_180941_climb_objectives from './20261223_180941_c
 import * as migration_20261223_183732_stop_rules from './20261223_183732_stop_rules';
 import * as migration_20261223_204612_itinerary from './20261223_204612_itinerary';
 import * as migration_20261223_205135_itinerary_collection from './20261223_205135_itinerary_collection';
+import * as migration_20261224_050822_redirect from './20261224_050822_redirect';
+import * as migration_20261224_051252_redirect_no_media from './20261224_051252_redirect_no_media';
 
 export const migrations = [
   {
@@ -64,6 +66,16 @@ export const migrations = [
   {
     up: migration_20261223_205135_itinerary_collection.up,
     down: migration_20261223_205135_itinerary_collection.down,
-    name: '20261223_205135_itinerary_collection'
+    name: '20261223_205135_itinerary_collection',
+  },
+  {
+    up: migration_20261224_050822_redirect.up,
+    down: migration_20261224_050822_redirect.down,
+    name: '20261224_050822_redirect',
+  },
+  {
+    up: migration_20261224_051252_redirect_no_media.up,
+    down: migration_20261224_051252_redirect_no_media.down,
+    name: '20261224_051252_redirect_no_media'
   },
 ];

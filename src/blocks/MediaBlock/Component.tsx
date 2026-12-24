@@ -32,6 +32,9 @@ export const MediaBlock: React.FC<Props> = (props) => {
   let caption
   if (media && typeof media === 'object') caption = media.caption
 
+  let alt
+  if (media && typeof media === 'object') alt = media.alt
+
   return (
     <div
       className={cn(
@@ -47,6 +50,7 @@ export const MediaBlock: React.FC<Props> = (props) => {
           imgClassName={cn('border border-border rounded-[0.8rem]', imgClassName)}
           resource={media}
           src={staticImage}
+          alt={alt}
         />
       )}
       {caption && (

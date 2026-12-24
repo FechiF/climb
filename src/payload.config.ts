@@ -24,6 +24,7 @@ import { formBuilderPlugin } from '@payloadcms/plugin-form-builder'
 import { photoMetadataPlugin } from './plugins/photo-metadata'
 import { StopRules } from './globals/StopRules'
 import { Itineraries } from './collections/Itineraries'
+import { redirectsPlugin } from '@payloadcms/plugin-redirects'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -89,6 +90,9 @@ export default buildConfig({
   cors: [getServerSideURL()].filter(Boolean),
   globals: [Header, Footer, StopRules],
   plugins: [
+    redirectsPlugin({
+      collections: ['pages', 'posts', 'mountains', 'routes'],
+    }),
     formBuilderPlugin({
       formOverrides: {
         admin: {

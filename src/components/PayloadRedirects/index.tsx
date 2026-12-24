@@ -10,39 +10,46 @@ interface Props {
   url: string
 }
 
-/* This component helps us with SSR based dynamic redirects */
-export const PayloadRedirects: React.FC<Props> = async ({ disableNotFound, url }) => {
+type RedirectDocument = Pick<Page, 'slug'> | Pick<Post, 'slug'>
+
+const slugCollections = ['pages', 'posts'] as const
+
+const PayloadRedirects: React.FC<Props> = async ({ disableNotFound, url }) => {
   const redirects = await getCachedRedirects()()
 
-  const redirectItem = redirects.find((redirect) => redirect.from === url)
+  const redirectItem = redirects.find((item) => item.from === url)
 
   if (redirectItem) {
+    // Direct URL redirect.
     if (redirectItem.to?.url) {
       redirect(redirectItem.to.url)
     }
 
-    let redirectUrl: string
+    const reference = redirectItem.to?.reference
 
-    if (typeof redirectItem.to?.reference?.value === 'string') {
-      const collection = redirectItem.to?.reference?.relationTo
-      const id = redirectItem.to?.reference?.value
+    if (reference) {
+      const collection = reference.relationTo
+      const value = reference.value
 
-      const document = (await getCachedDocument(collection, id)()) as Page | Post
-      redirectUrl = `${redirectItem.to?.reference?.relationTo !== 'pages' ? `/${redirectItem.to?.reference?.relationTo}` : ''}/${
-        document?.slug
-      }`
-    } else {
-      redirectUrl = `${redirectItem.to?.reference?.relationTo !== 'pages' ? `/${redirectItem.to?.reference?.relationTo}` : ''}/${
-        typeof redirectItem.to?.reference?.value === 'object'
-          ? redirectItem.to?.reference?.value?.slug
-          : ''
-      }`
+      // Resolve referenced documents only from collections with public slugs.
+      if (slugCollections.includes(collection as (typeof slugCollections)[number])) {
+        const slug =
+          typeof value === 'string'
+            ? ((await getCachedDocument(collection, value)()) as RedirectDocument | null)?.slug
+            : typeof value === 'object' && value !== null
+              ? value.slug
+              : undefined
+
+        if (slug) {
+          redirect(`${collection === 'pages' ? '' : `/${collection}`}/${slug}`)
+        }
+      }
     }
-
-    if (redirectUrl) redirect(redirectUrl)
   }
 
   if (disableNotFound) return null
 
   notFound()
 }
+
+export default PayloadRedirects
