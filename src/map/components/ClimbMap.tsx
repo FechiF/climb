@@ -1,9 +1,13 @@
 'use client'
 
 import 'maplibre-gl/dist/maplibre-gl.css'
+import { useQueryState } from 'nuqs'
 import { useEffect, useRef, useState } from 'react'
-import { createMapController } from '../core/controller'
+import { createMapController, type MapProblem } from '../core/controller'
 import type { RoutePack } from '../data/schema'
+import { MAP_VIEWS, mapParams } from '../state/params'
+
+const VIEW_LABELS = { '2d': '2D', topo: 'Topo', '3d': '3D' } as const
 
 function notices({ route, trackKind, track, waypoints }: RoutePack) {
   return [
@@ -21,22 +25,30 @@ function notices({ route, trackKind, track, waypoints }: RoutePack) {
 
 export function ClimbMap({ pack }: { pack: RoutePack }) {
   const container = useRef<HTMLDivElement>(null)
-  const [failed, setFailed] = useState(false)
+  const controller = useRef<ReturnType<typeof createMapController> | null>(null)
+  const [problem, setProblem] = useState<MapProblem | null>(null)
+  const [view, setView] = useQueryState('view', mapParams.view)
 
   useEffect(() => {
     if (!container.current) return
-    setFailed(false)
+    setProblem(null)
     try {
-      const controller = createMapController(container.current, pack, {
-        onReady: () => setFailed(false),
-        onError: () => setFailed(true),
-      })
-      return () => controller.destroy()
+      const created = createMapController(container.current, pack, { onError: setProblem })
+      controller.current = created
+      return () => {
+        controller.current = null
+        created.destroy()
+      }
     } catch (error) {
       console.error('[map]', error)
-      setFailed(true)
+      setProblem('map')
     }
   }, [pack])
+
+  // Declared after the effect above, so the controller exists.
+  useEffect(() => {
+    controller.current?.setView(view)
+  }, [view, pack])
 
   return (
     <div>
@@ -45,11 +57,26 @@ export function ClimbMap({ pack }: { pack: RoutePack }) {
           <li key={String(text)}>{text}</li>
         ))}
       </ul>
-      {failed && (
+      {problem && (
         <p role="alert" className="px-4 py-2 text-sm font-semibold">
-          The map could not load. Check your connection and reload.
+          {problem === 'basemap'
+            ? 'The basemap could not load.'
+            : 'Some of the map could not load. Check your connection and reload.'}
         </p>
       )}
+      <div role="group" aria-label="Map view" className="flex gap-2 px-4 pb-2">
+        {MAP_VIEWS.map((option) => (
+          <button
+            key={option}
+            type="button"
+            aria-pressed={view === option}
+            onClick={() => setView(option)}
+            className={`min-h-11 min-w-16 rounded border px-3 ${view === option ? 'bg-black text-white dark:bg-white dark:text-black' : ''}`}
+          >
+            {VIEW_LABELS[option]}
+          </button>
+        ))}
+      </div>
       <div
         ref={container}
         role="region"
