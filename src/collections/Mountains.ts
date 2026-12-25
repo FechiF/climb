@@ -1,7 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { isAdmin, isEditor, readPublished } from '@/access'
 import { aliasesField, provenanceField, slugField } from '@/fields'
-import { administrativeCoverageFields } from '@/plugins/ph-admin-areas'
 import { photosFields } from '@/fields/photos'
 
 export const Mountains: CollectionConfig = {
@@ -22,7 +21,6 @@ export const Mountains: CollectionConfig = {
     { name: 'name', type: 'text', required: true, index: true },
     slugField,
     aliasesField,
-    ...administrativeCoverageFields(),
     { name: 'elevationMasl', type: 'number', min: 0, max: 3500, label: 'Elevation (masl)' },
     { name: 'summit', type: 'point', label: 'Summit (WGS 84)' },
     { name: 'description', type: 'textarea' },

@@ -15,6 +15,7 @@ import * as migration_20261224_054120_phase4_backfill from './20261224_054120_ph
 import * as migration_20261224_075238_itinerary_v2 from './20261224_075238_itinerary_v2';
 import * as migration_20261224_094953_itinerary_backfill from './20261224_094953_itinerary_backfill';
 import * as migration_20261224_152001_estimator from './20261224_152001_estimator';
+import * as migration_20261225_075535_remove_admin_area_from_mountain from './20261225_075535_remove_admin_area_from_mountain';
 
 export const migrations = [
   {
@@ -100,6 +101,11 @@ export const migrations = [
   {
     up: migration_20261224_152001_estimator.up,
     down: migration_20261224_152001_estimator.down,
-    name: '20261224_152001_estimator'
+    name: '20261224_152001_estimator',
+  },
+  {
+    up: migration_20261225_075535_remove_admin_area_from_mountain.up,
+    down: migration_20261225_075535_remove_admin_area_from_mountain.down,
+    name: '20261225_075535_remove_admin_area_from_mountain'
   },
 ];

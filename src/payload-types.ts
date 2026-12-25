@@ -192,26 +192,6 @@ export interface Mountain {
         id?: string | null;
       }[]
     | null;
-  /**
-   * Every LGU / protected area this applies to. Pick down to barangay where known; permits and fees can depend on any level. Add one row per area.
-   */
-  administrativeCoverage?:
-    | {
-        region?: (number | null) | Region;
-        /**
-         * Select the province or administrative district.
-         */
-        province?: (number | null) | Province;
-        locality?: (number | null) | Locality;
-        barangay?: (number | null) | Barangay;
-        /**
-         * "derived" = accepted from a GPX/summit suggestion.
-         */
-        origin?: ('manual' | 'derived') | null;
-        id?: string | null;
-      }[]
-    | null;
-  administrativeCoverageSummary?: string | null;
   elevationMasl?: number | null;
   /**
    * @minItems 2
@@ -250,155 +230,6 @@ export interface Mountain {
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "regions".
- */
-export interface Region {
-  id: number;
-  name: string;
-  /**
-   * Disambiguated display name, e.g. "Poblacion, Bakun, Benguet"
-   */
-  label: string;
-  pcode: string;
-  psgcCode?: string | null;
-  areaSqKm?: number | null;
-  isActive?: boolean | null;
-  datasetVersion?: string | null;
-  /**
-   * Original properties from the source GeoJSON.
-   */
-  source?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "provinces".
- */
-export interface Province {
-  id: number;
-  name: string;
-  /**
-   * Disambiguated display name, e.g. "Poblacion, Bakun, Benguet"
-   */
-  label: string;
-  /**
-   * NCR has districts, not provinces. BARMM SGA is a pseudo-province.
-   */
-  type: 'province' | 'district' | 'special_geographic_area';
-  region?: (number | null) | Region;
-  pcode: string;
-  psgcCode?: string | null;
-  areaSqKm?: number | null;
-  isActive?: boolean | null;
-  datasetVersion?: string | null;
-  /**
-   * Original properties from the source GeoJSON.
-   */
-  source?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "localities".
- */
-export interface Locality {
-  id: number;
-  name: string;
-  /**
-   * Disambiguated display name, e.g. "Poblacion, Bakun, Benguet"
-   */
-  label: string;
-  type:
-    | 'municipality'
-    | 'component_city'
-    | 'highly_urbanized_city'
-    | 'independent_component_city'
-    | 'special_geographic_area';
-  /**
-   * HUC / ICC: geographically inside the province, politically independent.
-   */
-  isProvinceIndependent?: boolean | null;
-  region?: (number | null) | Region;
-  province?: (number | null) | Province;
-  pcode: string;
-  psgcCode?: string | null;
-  areaSqKm?: number | null;
-  isActive?: boolean | null;
-  datasetVersion?: string | null;
-  /**
-   * Original properties from the source GeoJSON.
-   */
-  source?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "barangays".
- */
-export interface Barangay {
-  id: number;
-  name: string;
-  /**
-   * Disambiguated display name, e.g. "Poblacion, Bakun, Benguet"
-   */
-  label: string;
-  /**
-   * non_administrative: national parks, forest/timber land, unclaimed areas, etc.
-   */
-  kind: 'barangay' | 'non_administrative';
-  sgaMember?: boolean | null;
-  region?: (number | null) | Region;
-  province?: (number | null) | Province;
-  locality?: (number | null) | Locality;
-  pcode: string;
-  psgcCode?: string | null;
-  areaSqKm?: number | null;
-  isActive?: boolean | null;
-  datasetVersion?: string | null;
-  /**
-   * Original properties from the source GeoJSON.
-   */
-  source?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  updatedAt: string;
-  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -726,6 +557,155 @@ export interface GpxFile {
   height?: number | null;
   focalX?: number | null;
   focalY?: number | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "regions".
+ */
+export interface Region {
+  id: number;
+  name: string;
+  /**
+   * Disambiguated display name, e.g. "Poblacion, Bakun, Benguet"
+   */
+  label: string;
+  pcode: string;
+  psgcCode?: string | null;
+  areaSqKm?: number | null;
+  isActive?: boolean | null;
+  datasetVersion?: string | null;
+  /**
+   * Original properties from the source GeoJSON.
+   */
+  source?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "provinces".
+ */
+export interface Province {
+  id: number;
+  name: string;
+  /**
+   * Disambiguated display name, e.g. "Poblacion, Bakun, Benguet"
+   */
+  label: string;
+  /**
+   * NCR has districts, not provinces. BARMM SGA is a pseudo-province.
+   */
+  type: 'province' | 'district' | 'special_geographic_area';
+  region?: (number | null) | Region;
+  pcode: string;
+  psgcCode?: string | null;
+  areaSqKm?: number | null;
+  isActive?: boolean | null;
+  datasetVersion?: string | null;
+  /**
+   * Original properties from the source GeoJSON.
+   */
+  source?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "localities".
+ */
+export interface Locality {
+  id: number;
+  name: string;
+  /**
+   * Disambiguated display name, e.g. "Poblacion, Bakun, Benguet"
+   */
+  label: string;
+  type:
+    | 'municipality'
+    | 'component_city'
+    | 'highly_urbanized_city'
+    | 'independent_component_city'
+    | 'special_geographic_area';
+  /**
+   * HUC / ICC: geographically inside the province, politically independent.
+   */
+  isProvinceIndependent?: boolean | null;
+  region?: (number | null) | Region;
+  province?: (number | null) | Province;
+  pcode: string;
+  psgcCode?: string | null;
+  areaSqKm?: number | null;
+  isActive?: boolean | null;
+  datasetVersion?: string | null;
+  /**
+   * Original properties from the source GeoJSON.
+   */
+  source?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "barangays".
+ */
+export interface Barangay {
+  id: number;
+  name: string;
+  /**
+   * Disambiguated display name, e.g. "Poblacion, Bakun, Benguet"
+   */
+  label: string;
+  /**
+   * non_administrative: national parks, forest/timber land, unclaimed areas, etc.
+   */
+  kind: 'barangay' | 'non_administrative';
+  sgaMember?: boolean | null;
+  region?: (number | null) | Region;
+  province?: (number | null) | Province;
+  locality?: (number | null) | Locality;
+  pcode: string;
+  psgcCode?: string | null;
+  areaSqKm?: number | null;
+  isActive?: boolean | null;
+  datasetVersion?: string | null;
+  /**
+   * Original properties from the source GeoJSON.
+   */
+  source?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1679,17 +1659,6 @@ export interface MountainsSelect<T extends boolean = true> {
         name?: T;
         id?: T;
       };
-  administrativeCoverage?:
-    | T
-    | {
-        region?: T;
-        province?: T;
-        locality?: T;
-        barangay?: T;
-        origin?: T;
-        id?: T;
-      };
-  administrativeCoverageSummary?: T;
   elevationMasl?: T;
   summit?: T;
   description?: T;
