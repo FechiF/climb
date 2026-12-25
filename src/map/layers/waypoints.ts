@@ -45,6 +45,11 @@ export function createWaypointLayer(): ClimbLayer {
           .addTo(map),
       )
     },
+    setVisible(_map: Map, visible: boolean) {
+      markers.forEach((marker) => {
+        marker.getElement().style.display = visible ? 'flex' : 'none'
+      })
+    },
     remove() {
       markers.forEach((marker) => marker.remove())
       markers = []

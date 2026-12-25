@@ -29,7 +29,7 @@ if (bounds) {
   const pad = 0.05 // degrees, about 5 km
   const bbox = [w - pad, s - pad, e + pad, n + pad].map((v) => v.toFixed(3)).join(',')
   console.log(
-    `\npmtiles extract https://build.protomaps.com/20262412.pmtiles public/basemap/pilot.pmtiles --bbox=${bbox}`,
+    `\npmtiles extract https://build.protomaps.com/YYYYMMDD.pmtiles public/basemap/pilot.pmtiles --bbox=${bbox}`,
   )
 }
 process.exit(0)

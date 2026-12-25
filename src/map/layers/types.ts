@@ -6,4 +6,5 @@ export type ClimbLayer = {
   label: string
   add(map: Map, data: RoutePack): void
   remove(map: Map): void
+  setVisible(map: Map, visible: boolean): void
 }

@@ -1,11 +1,15 @@
 'use client'
 
 import 'maplibre-gl/dist/maplibre-gl.css'
-import { useQueryState } from 'nuqs'
-import { useEffect, useRef, useState } from 'react'
+import { useQueryStates } from 'nuqs'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { createMapController, type MapProblem } from '../core/controller'
 import type { RoutePack } from '../data/schema'
+import { createCursorStore } from '../state/cursorStore'
 import { MAP_VIEWS, mapParams } from '../state/params'
+import { LayerSheet } from './LayerSheet'
+import { MapContext } from './MapContext'
+import { ProfilePanel } from './ProfilePanel'
 
 const VIEW_LABELS = { '2d': '2D', topo: 'Topo', '3d': '3D' } as const
 
@@ -27,7 +31,9 @@ export function ClimbMap({ pack }: { pack: RoutePack }) {
   const container = useRef<HTMLDivElement>(null)
   const controller = useRef<ReturnType<typeof createMapController> | null>(null)
   const [problem, setProblem] = useState<MapProblem | null>(null)
-  const [view, setView] = useQueryState('view', mapParams.view)
+  const [{ view, layers, from, to }, setParams] = useQueryStates(mapParams)
+  const [cursor] = useState(createCursorStore)
+  const context = useMemo(() => ({ pack, cursor }), [pack, cursor])
 
   useEffect(() => {
     if (!container.current) return
@@ -49,9 +55,19 @@ export function ClimbMap({ pack }: { pack: RoutePack }) {
   useEffect(() => {
     controller.current?.setView(view)
   }, [view, pack])
+  useEffect(() => {
+    controller.current?.setLayers(layers)
+  }, [layers, pack])
+  useEffect(() => {
+    controller.current?.setSegment(from, to)
+  }, [from, to, pack])
+  useEffect(
+    () => cursor.subscribe(() => controller.current?.showCursor(cursor.get())),
+    [cursor],
+  )
 
   return (
-    <div>
+    <MapContext.Provider value={context}>
       <ul className="px-4 py-2 text-sm">
         {notices(pack).map((text) => (
           <li key={String(text)}>{text}</li>
@@ -70,19 +86,21 @@ export function ClimbMap({ pack }: { pack: RoutePack }) {
             key={option}
             type="button"
             aria-pressed={view === option}
-            onClick={() => setView(option)}
+            onClick={() => setParams({ view: option })}
             className={`min-h-11 min-w-16 rounded border px-3 ${view === option ? 'bg-black text-white dark:bg-white dark:text-black' : ''}`}
           >
             {VIEW_LABELS[option]}
           </button>
         ))}
       </div>
+      <LayerSheet view={view} layers={layers} onChange={(next) => setParams({ layers: next })} />
       <div
         ref={container}
         role="region"
         aria-label={`Map of ${pack.route.name}`}
-        style={{ width: '100%', height: '70dvh', minHeight: 320 }}
+        style={{ width: '100%', height: '55dvh', minHeight: 280 }}
       />
-    </div>
+      <ProfilePanel from={from} to={to} onSelect={(a, b) => setParams({ from: a, to: b })} />
+    </MapContext.Provider>
   )
 }

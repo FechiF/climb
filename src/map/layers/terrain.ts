@@ -76,10 +76,15 @@ export function addTerrain(map: Map) {
   })
 }
 
-export function applyView(map: Map, view: MapView) {
-  const visibility = view === '2d' ? 'none' : 'visible'
-  for (const id of [HILLSHADE, LINES, LABELS]) map.setLayoutProperty(id, 'visibility', visibility)
+/** Terrain overlays show in Topo and 3D only. Does not move the camera. */
+export function applyTerrainLayers(map: Map, view: MapView, visible: readonly string[]) {
+  const show = (ids: string[], on: boolean) =>
+    ids.forEach((id) => map.setLayoutProperty(id, 'visibility', on && view !== '2d' ? 'visible' : 'none'))
+  show([HILLSHADE], visible.includes('hillshade'))
+  show([LINES, LABELS], visible.includes('contours'))
+}
 
+export function applyView(map: Map, view: MapView) {
   const is3d = view === '3d'
   map.setTerrain(is3d ? { source: DEM_3D, exaggeration: 1 } : null)
   if (is3d) {

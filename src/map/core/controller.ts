@@ -4,9 +4,10 @@ import { basemapStyle } from '../basemap/style'
 import { packBounds } from '../data/geometry'
 import type { RoutePack } from '../data/schema'
 import { createRouteLayer } from '../layers/route'
-import { addTerrain, applyView } from '../layers/terrain'
+import { createSelection } from '../layers/selection'
+import { addTerrain, applyTerrainLayers, applyView } from '../layers/terrain'
 import { createWaypointLayer } from '../layers/waypoints'
-import type { MapView } from '../state/params'
+import { MAP_LAYERS, type MapView } from '../state/params'
 import { registerProtocols } from './protocols'
 
 export type MapProblem = 'map' | 'basemap'
@@ -31,7 +32,10 @@ export function createMapController(container: HTMLElement, pack: RoutePack, eve
   map.addControl(new ScaleControl(), 'bottom-left')
 
   const layers = [createRouteLayer(), createWaypointLayer()]
+  const selection = createSelection(map, pack)
   let view: MapView = '2d'
+  let visible: readonly string[] = MAP_LAYERS.map((l) => l.id)
+  let segment: [number | null, number | null] = [null, null]
   let loaded = false
   let destroyed = false
 
@@ -41,22 +45,47 @@ export function createMapController(container: HTMLElement, pack: RoutePack, eve
     if ((event as { sourceId?: string }).sourceId === 'protomaps') events.onError('basemap')
     else if (!loaded) events.onError('map')
   })
+  const applyLayers = () => {
+    applyTerrainLayers(map, view, visible)
+    layers.forEach((layer) => layer.setVisible(map, visible.includes(layer.id)))
+  }
+
   map.once('load', () => {
     loaded = true
     addTerrain(map) // first, so the route draws above it
     layers.forEach((layer) => layer.add(map, pack))
+    selection.add()
+    selection.update(...segment)
     applyView(map, view)
+    applyLayers()
   })
 
   return {
     setView(next: MapView) {
+      if (next === view) return
       view = next
-      if (loaded && !destroyed) applyView(map, view)
+      if (!loaded || destroyed) return
+      applyView(map, view)
+      applyLayers()
+    },
+    setLayers(next: readonly string[]) {
+      visible = next
+      if (loaded && !destroyed) applyLayers()
+    },
+    setSegment(from: number | null, to: number | null) {
+      segment = [from, to]
+      if (loaded && !destroyed) selection.update(from, to)
+    },
+    showCursor(distance: number | null) {
+      if (loaded && !destroyed) selection.showCursor(distance)
     },
     destroy() {
       if (destroyed) return
       destroyed = true
-      if (loaded) layers.forEach((layer) => layer.remove(map))
+      if (loaded) {
+        selection.remove()
+        layers.forEach((layer) => layer.remove(map))
+      }
       map.remove() // releases listeners, controls, WebGL context and map sources
     },
   }

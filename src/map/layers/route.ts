@@ -37,6 +37,11 @@ export function createRouteLayer(): ClimbLayer {
         },
       })
     },
+    setVisible(map: Map, visible: boolean) {
+      for (const id of [CASING, LINE]) {
+        if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', visible ? 'visible' : 'none')
+      }
+    },
     remove(map: Map) {
       for (const id of [LINE, CASING]) if (map.getLayer(id)) map.removeLayer(id)
       if (map.getSource(SOURCE)) map.removeSource(SOURCE)
