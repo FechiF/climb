@@ -17,7 +17,7 @@ public/robots.txt
 public/sitemap*.xml
 
 public/basemap/
-
+playwright/.auth/
 
 # Playwright
 node_modules/

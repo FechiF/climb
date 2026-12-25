@@ -1,3 +1,4 @@
+// src/access/routes.ts
 import type { Access, PayloadRequest, Where } from 'payload'
 import { canSeePlanned, hasPosition, hasRole } from './index'
 
