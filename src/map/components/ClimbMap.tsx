@@ -27,7 +27,17 @@ function notices({ route, trackKind, track, waypoints }: RoutePack) {
   ].filter(Boolean)
 }
 
-export function ClimbMap({ pack }: { pack: RoutePack }) {
+export type ClimbMapProps = {
+  pack: RoutePack
+  offline?: boolean
+  /** Called when the map has loaded, or has failed to. */
+  onSettled?(): void
+}
+
+export function ClimbMap({ pack, offline = false, onSettled }: ClimbMapProps) {
+  // A ref, so a new callback does not rebuild the map.
+  const settled = useRef(onSettled)
+  settled.current = onSettled
   const container = useRef<HTMLDivElement>(null)
   const controller = useRef<ReturnType<typeof createMapController> | null>(null)
   const [problem, setProblem] = useState<MapProblem | null>(null)
@@ -39,7 +49,18 @@ export function ClimbMap({ pack }: { pack: RoutePack }) {
     if (!container.current) return
     setProblem(null)
     try {
-      const created = createMapController(container.current, pack, { onError: setProblem })
+      const created = createMapController(
+        container.current,
+        pack,
+        {
+          onReady: () => settled.current?.(),
+          onError: (next) => {
+            setProblem(next)
+            settled.current?.()
+          },
+        },
+        { offline },
+      )
       controller.current = created
       return () => {
         controller.current = null
@@ -48,8 +69,9 @@ export function ClimbMap({ pack }: { pack: RoutePack }) {
     } catch (error) {
       console.error('[map]', error)
       setProblem('map')
+      settled.current?.()
     }
-  }, [pack])
+  }, [pack, offline])
 
   // Declared after the effect above, so the controller exists.
   useEffect(() => {
@@ -80,20 +102,27 @@ export function ClimbMap({ pack }: { pack: RoutePack }) {
             : 'Some of the map could not load. Check your connection and reload.'}
         </p>
       )}
-      <div role="group" aria-label="Map view" className="flex gap-2 px-4 pb-2">
-        {MAP_VIEWS.map((option) => (
-          <button
-            key={option}
-            type="button"
-            aria-pressed={view === option}
-            onClick={() => setParams({ view: option })}
-            className={`min-h-11 min-w-16 rounded border px-3 ${view === option ? 'bg-black text-white dark:bg-white dark:text-black' : ''}`}
-          >
-            {VIEW_LABELS[option]}
-          </button>
-        ))}
-      </div>
-      <LayerSheet view={view} layers={layers} onChange={(next) => setParams({ layers: next })} />
+      {!offline && (
+        <div role="group" aria-label="Map view" className="flex gap-2 px-4 pb-2">
+          {MAP_VIEWS.map((option) => (
+            <button
+              key={option}
+              type="button"
+              aria-pressed={view === option}
+              onClick={() => setParams({ view: option })}
+              className={`min-h-11 min-w-16 rounded border px-3 ${view === option ? 'bg-black text-white dark:bg-white dark:text-black' : ''}`}
+            >
+              {VIEW_LABELS[option]}
+            </button>
+          ))}
+        </div>
+      )}
+      <LayerSheet
+        view={view}
+        offline={offline}
+        layers={layers}
+        onChange={(next) => setParams({ layers: next })}
+      />
       <div
         ref={container}
         role="region"

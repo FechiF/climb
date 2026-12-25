@@ -2,14 +2,14 @@
 
 import { MAP_LAYERS, type MapView } from '../state/params'
 
-type Props = { view: MapView; layers: string[]; onChange(layers: string[]): void }
+type Props = { view: MapView; offline?: boolean; layers: string[]; onChange(layers: string[]): void }
 
-export function LayerSheet({ view, layers, onChange }: Props) {
+export function LayerSheet({ view, offline, layers, onChange }: Props) {
   return (
     <details className="px-4 pb-2">
       <summary className="min-h-11 cursor-pointer py-2 font-semibold">Layers</summary>
       <ul>
-        {MAP_LAYERS.map((layer) => {
+        {MAP_LAYERS.filter((l) => !(offline && l.terrain)).map((layer) => {
           const unavailable = layer.terrain && view === '2d'
           return (
             <li key={layer.id}>

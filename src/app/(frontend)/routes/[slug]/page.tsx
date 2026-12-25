@@ -17,6 +17,13 @@ export default async function RouteMapPage({ params }: Props) {
           Home
         </Link>
         <h1 className="text-xl font-semibold">{pack.route.name}</h1>
+        {/* A full page load on purpose: the offline page has its own root layout. */}
+        <a
+          className="inline-flex min-h-11 items-center underline"
+          href={`/offline?route=${pack.route.slug}&save=1`}
+        >
+          Save for offline
+        </a>
       </div>
       <ClimbMapLoader pack={pack} />
     </main>

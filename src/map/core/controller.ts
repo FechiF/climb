@@ -11,15 +11,22 @@ import { MAP_LAYERS, type MapView } from '../state/params'
 import { registerProtocols } from './protocols'
 
 export type MapProblem = 'map' | 'basemap'
-type Events = { onError(problem: MapProblem): void }
+type Events = { onReady?(): void; onError(problem: MapProblem): void }
+/** Offline: a plain background instead of the basemap and terrain, so nothing needs a network. */
+type Options = { offline?: boolean }
+const BLANK_STYLE = {
+  version: 8 as const,
+  sources: {},
+  layers: [{ id: 'background', type: 'background' as const, paint: { 'background-color': '#eef1ea' } }],
+}
 
 /** One controller per mounted map. No module-level map state. */
-export function createMapController(container: HTMLElement, pack: RoutePack, events: Events) {
+export function createMapController(container: HTMLElement, pack: RoutePack, events: Events, { offline = false }: Options = {}) {
   registerProtocols()
   const bounds = packBounds(pack)
   const map = new Map({
     container,
-    style: basemapStyle(),
+    style: offline ? BLANK_STYLE : basemapStyle(),
     ...(bounds
       ? { bounds, fitBoundsOptions: { padding: 40, maxZoom: 15 } }
       : { center: [122, 12.5] as [number, number], zoom: 5 }),
@@ -46,18 +53,19 @@ export function createMapController(container: HTMLElement, pack: RoutePack, eve
     else if (!loaded) events.onError('map')
   })
   const applyLayers = () => {
-    applyTerrainLayers(map, view, visible)
+    if (!offline) applyTerrainLayers(map, view, visible)
     layers.forEach((layer) => layer.setVisible(map, visible.includes(layer.id)))
   }
 
   map.once('load', () => {
     loaded = true
-    addTerrain(map) // first, so the route draws above it
+    if (!offline) addTerrain(map) // first, so the route draws above it
     layers.forEach((layer) => layer.add(map, pack))
     selection.add()
     selection.update(...segment)
-    applyView(map, view)
+    if (!offline) applyView(map, view)
     applyLayers()
+    events.onReady?.()
   })
 
   return {
@@ -65,6 +73,7 @@ export function createMapController(container: HTMLElement, pack: RoutePack, eve
       if (next === view) return
       view = next
       if (!loaded || destroyed) return
+      if (offline) return
       applyView(map, view)
       applyLayers()
     },
