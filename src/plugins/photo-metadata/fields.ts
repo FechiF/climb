@@ -1,3 +1,4 @@
+// /plugins/photo-metadata/fields.ts
 import type { CollectionSlug, Field, FieldAccess } from 'payload'
 
 export const photoFields = (userSlug: string, canRead: FieldAccess): Field[] => [

@@ -1,11 +1,12 @@
 import type { CollectionConfig } from 'payload'
-import { isAdmin, isEditor } from '../access'
-import { readRoutes, readRouteVersions, updateRoutes } from '../access/routes'
-import { aliasesField, provenanceField, restrictedField, slugField } from '../fields'
+import { isAdmin, isEditor } from '@/access'
+import { readRoutes, readRouteVersions, updateRoutes } from '@/access/routes'
+import { aliasesField, provenanceField, restrictedField, slugField } from '@/fields'
 import { metricFields } from './gpx/summary'
-import { fillFromGpx } from '../hooks/fillFromGpx'
-import { nextWaypoint } from '../endpoints/nextWaypoint'
-import { guardRouteStatus } from '../hooks/guardRouteStatus'
+import { fillFromGpx } from '@/hooks/fillFromGpx'
+import { nextWaypoint } from '@/endpoints/nextWaypoint'
+import { routeComparison } from '@/endpoints/comparison'
+import { guardRouteStatus } from '@/hooks/guardRouteStatus'
 import { administrativeCoverageFields } from '@/plugins/ph-admin-areas'
 import { provenanceFromGpx } from '@/hooks/provenanceFromGpx'
 import { fillAreasFromPoints } from '@/hooks/fillAreasFromPoints'
@@ -25,7 +26,7 @@ export const Routes: CollectionConfig = {
     delete: isAdmin,
   },
   versions: { drafts: true, maxPerDoc: 20 },
-  endpoints: [nextWaypoint],
+  endpoints: [nextWaypoint, routeComparison],
   hooks: {
     beforeValidate: [guardRouteStatus],
     beforeChange: [fillFromGpx, fillAreasFromPoints, provenanceFromGpx],

@@ -1,3 +1,4 @@
+// /plugins/photo-metadata/index.ts
 import type { FieldAccess, Plugin } from 'payload'
 import { photoFields } from './fields'
 import { applyMetadata, captureMetadata } from './hooks'

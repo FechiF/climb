@@ -11,6 +11,7 @@ import { guardItinerary } from '@/hooks/guardItinerary'
 import { prepareStops } from '@/hooks/prepareStops'
 import { fillStopsFromGpx } from '@/hooks/fillStopsFromGpx'
 import { estimateEntries } from '@/hooks/estimateEntries'
+import { itineraryComparison } from '@/endpoints/comparison'
 import { planEntriesOnly, timeWarnings, TIME_PATTERN } from '@/lib/stops/itinerary'
 
 const day = (name: string, label: string): Field => ({ name, type: 'number', label, min: 1 })
@@ -47,6 +48,7 @@ export const Itineraries: CollectionConfig = {
     delete: deleteItineraries,
   },
   versions: { drafts: true, maxPerDoc: 20 },
+  endpoints: [itineraryComparison],
   hooks: {
     beforeValidate: [guardItinerary],
     beforeChange: [fillStopsFromGpx, prepareStops, estimateEntries],

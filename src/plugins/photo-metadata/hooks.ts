@@ -1,3 +1,4 @@
+// /plugins/photo-metadata/hooks.ts
 import type { CollectionBeforeChangeHook, CollectionBeforeOperationHook } from 'payload'
 import { readExif, type PhotoMeta } from './exif'
 

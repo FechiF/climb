@@ -1,3 +1,4 @@
+// /plugins/photo-metadata/exif.ts
 import exifr from 'exifr'
 
 export type PhotoMeta = {
@@ -23,10 +24,7 @@ export const toInstant = (raw: unknown, offset: unknown, fallback: string): stri
 }
 
 /** Never throws: unreadable or missing metadata gives nulls. */
-export async function readExif(
-  input: Buffer | string,
-  defaultOffset: string,
-): Promise<PhotoMeta> {
+export async function readExif(input: Buffer | string, defaultOffset: string): Promise<PhotoMeta> {
   const [tags, gps] = await Promise.all([
     exifr
       .parse(input, { pick: ['DateTimeOriginal', 'OffsetTimeOriginal'], reviveValues: false })
