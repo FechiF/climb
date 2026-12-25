@@ -1,3 +1,5 @@
+import { PasteEntries as PasteEntries_04006928d6b16f1c21c179fdb1efd8c3 } from '@/components/admin/PasteEntries'
+import { EntryRowLabel as EntryRowLabel_01735b5f302a664bb0171c980821d485 } from '@/components/admin/EntryRowLabel'
 import { PhotoLocationResolver as PhotoLocationResolver_4ff85ec67e618927d3786d63daffc624 } from '@/components/admin/PhotoLocationResolver'
 import { RscEntryLexicalCell as RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
 import { RscEntryLexicalField as RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
@@ -24,6 +26,8 @@ import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } f
 
 /** @type import('payload').ImportMap */
 export const importMap = {
+  "@/components/admin/PasteEntries#PasteEntries": PasteEntries_04006928d6b16f1c21c179fdb1efd8c3,
+  "@/components/admin/EntryRowLabel#EntryRowLabel": EntryRowLabel_01735b5f302a664bb0171c980821d485,
   "@/components/admin/PhotoLocationResolver#PhotoLocationResolver": PhotoLocationResolver_4ff85ec67e618927d3786d63daffc624,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalCell": RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalField": RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e,

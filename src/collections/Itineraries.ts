@@ -88,10 +88,18 @@ export const Itineraries: CollectionConfig = {
       admin: { readOnly: false, condition: (data) => Boolean(data?.gpx) },
     },
     {
+      name: 'entriesImport',
+      type: 'ui',
+      admin: { components: { Field: '@/components/admin/PasteEntries#PasteEntries' } },
+    },
+    {
       name: 'entries',
       type: 'array',
       labels: { singular: 'Entry', plural: 'Entries' },
-      admin: { description: 'The timeline, in order. Use 24-hour times (13:30).' },
+      admin: {
+        description: 'The timeline, in order. Use 24-hour times (13:30).',
+        components: { RowLabel: '@/components/admin/EntryRowLabel#EntryRowLabel' },
+      },
       hooks: { beforeDuplicate: [({ value }) => planEntriesOnly(value)] },
       fields: [
         {
