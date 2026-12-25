@@ -731,6 +731,8 @@ export interface Waypoint {
     | 'evacuation-exit'
     | 'checkpoint';
   /**
+   * Leave blank to read it from a geotagged photo.
+   *
    * @minItems 2
    * @maxItems 2
    */

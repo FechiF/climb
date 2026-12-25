@@ -1,9 +1,12 @@
 import type { CollectionConfig } from 'payload'
-import { isEditor } from '../access'
-import { readWaypoints } from '../access/routes'
-import { provenanceField, restrictedField } from '../fields'
+import { point } from 'payload/shared'
+import { isEditor } from '@/access'
+import { readWaypoints } from '@/access/routes'
+import { provenanceField, restrictedField } from '@/fields'
 import { photosFields } from '@/fields/photos'
 import { uuidField } from '@/fields/uuid'
+import { isLngLat } from '@/utilities/photoLocation'
+import { fillLocationFromPhotos } from '@/hooks/fillLocationFromPhotos'
 
 export const Waypoints: CollectionConfig = {
   slug: 'waypoints',
@@ -19,6 +22,7 @@ export const Waypoints: CollectionConfig = {
     delete: isEditor,
   },
   versions: { drafts: true, maxPerDoc: 20 },
+  hooks: { beforeChange: [fillLocationFromPhotos] },
   fields: [
     { name: 'name', type: 'text', required: true },
     uuidField,
@@ -44,7 +48,17 @@ export const Waypoints: CollectionConfig = {
         'checkpoint',
       ],
     },
-    { name: 'location', type: 'point', required: true },
+    {
+      name: 'location',
+      type: 'point',
+      required: true,
+      // May be blank when there are photos: the hook fills it, or blocks publishing
+      validate: (value, options) => {
+        const photos = (options.data as { photos?: unknown[] } | undefined)?.photos
+        return !isLngLat(value) && photos?.length ? true : point(value, options)
+      },
+      admin: { description: 'Leave blank to read it from a geotagged photo.' },
+    },
     { name: 'mountain', type: 'relationship', relationTo: 'mountains', index: true },
     {
       name: 'routes',
@@ -56,6 +70,15 @@ export const Waypoints: CollectionConfig = {
       },
     },
     ...photosFields(),
+    {
+      name: 'photoLocationResolver',
+      type: 'ui',
+      admin: {
+        components: {
+          Field: '@/components/admin/PhotoLocationResolver#PhotoLocationResolver',
+        },
+      },
+    },
     { name: 'notes', type: 'textarea' },
     restrictedField,
     provenanceField,
