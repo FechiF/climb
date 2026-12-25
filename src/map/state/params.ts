@@ -20,3 +20,4 @@ export const mapParams = {
   lat: parseAsFloat,
   lng: parseAsFloat,
 }
+export type MapView = (typeof MAP_VIEWS)[number]

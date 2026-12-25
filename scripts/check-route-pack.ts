@@ -1,6 +1,7 @@
 // ROUTE_SLUG=<slug> pnpm payload run scripts/check-route-pack.ts
 import { getPayload } from 'payload'
 import config from '@payload-config'
+import { packBounds } from '../src/map/data/geometry'
 import { loadRoutePack } from '../src/map/data/loadRoutePack'
 
 const slug = process.env.ROUTE_SLUG
@@ -21,4 +22,14 @@ console.log({
   waypoints: pack.waypoints.length,
   sizeKB: Math.round(JSON.stringify(pack).length / 1024),
 })
+
+const bounds = packBounds(pack)
+if (bounds) {
+  const [[w, s], [e, n]] = bounds
+  const pad = 0.05 // degrees, about 5 km
+  const bbox = [w - pad, s - pad, e + pad, n + pad].map((v) => v.toFixed(3)).join(',')
+  console.log(
+    `\npmtiles extract https://build.protomaps.com/20262412.pmtiles public/basemap/pilot.pmtiles --bbox=${bbox}`,
+  )
+}
 process.exit(0)
