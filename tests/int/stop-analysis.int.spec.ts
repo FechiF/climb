@@ -38,11 +38,12 @@ describe('detectStops', () => {
     expect(durations(track([0, 0], [3, 2], [4, 90], [5, 1], [10, 0]))).toEqual([10])
   })
 
-  it('handles missing times, backwards times and segment gaps', () => {
+  it('handles missing times, backwards times and device pauses', () => {
     const noTime = walkStopWalk.map((p) => ({ ...p, time: null }))
     expect(durations(noTime)).toEqual([])
     expect(durations(track([0, 0], [5, 1], [1, 2], [10, 0]))).toEqual([10])
-    expect(durations(track([0, 0]), track([60, 0]))).toEqual([])
+    expect(durations(track([0, 0]), track([60, 0]))).toEqual([60])
+    expect(durations(track([0, 0]), track([60, 500]))).toEqual([])
   })
 
   it('is deterministic', () => {
@@ -66,8 +67,14 @@ describe('analyzeTrack', () => {
     expect([stop.match.status, stop.stopType, stop.typeBasis]).toEqual(['matched', 'water', 'hint'])
   })
 
-  it('does not choose between two nearby waypoints', () => {
-    const [stop] = analyze([waypoint(2, 230, 'summit'), waypoint(1, 210, 'water')])
+  it('prefers summit, then water, among co-located waypoints', () => {
+    const [stop] = analyze([waypoint(1, 210, 'water'), waypoint(2, 230, 'summit')])
+    expect([stop.match.status, stop.stopType]).toEqual(['matched', 'summit'])
+    expect(stop.match.candidates[0]?.waypoint.uuid).toBe('w-2')
+  })
+
+  it('does not choose between two waypoints of equal priority', () => {
+    const [stop] = analyze([waypoint(2, 230, 'water'), waypoint(1, 210, 'water')])
     expect([stop.match.status, stop.stopType]).toEqual(['ambiguous', 'rest'])
     expect(stop.match.candidates.map((c) => c.waypoint.uuid)).toEqual(['w-1', 'w-2'])
     expect(toItineraryStops([stop])[0].waypoint).toBe(null)
@@ -94,7 +101,11 @@ describe('analyzeTrack', () => {
   it('explains camp confidence', () => {
     // 19:00 to 05:00 the next day, then an 11:00 to 15:30 halt
     const night = analyze([], [track([540, 0], [1140, 0])])[0]
-    expect([night.stopType, night.campConfidence, night.actual.departureDay]).toEqual(['camp', 'high', 2])
+    expect([night.stopType, night.campConfidence, night.actual.departureDay]).toEqual([
+      'camp',
+      'high',
+      2,
+    ])
     expect(night.campReason!.includes('at least 120')).toBe(true)
     const lunch = analyze([], [track([60, 0], [330, 0])])[0]
     expect([lunch.campConfidence, lunch.campReason!.includes('less than')]).toEqual(['low', true])
@@ -106,7 +117,9 @@ describe('recordedAt', () => {
     (setRecordedAt as any)({ data: {}, req: { file: { data: Buffer.from(gpx) } } }).recordedAt
 
   it('keeps only the Philippine date', () => {
-    expect(save('<trkpt><time>2025-03-01T20:15:30Z</time></trkpt>')).toBe('2025-03-02T12:00:00.000Z')
+    expect(save('<trkpt><time>2025-03-01T20:15:30Z</time></trkpt>')).toBe(
+      '2025-03-02T12:00:00.000Z',
+    )
     expect(save('<trkpt></trkpt>')).toBe(null)
   })
 })

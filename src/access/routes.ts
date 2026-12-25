@@ -62,14 +62,17 @@ export const readGpxFiles: Access = async ({ req }): Promise<boolean | Where> =>
   const planned = canSeePlanned(req.user)
   if (hasRole(req.user, 'admin', 'editor')) {
     if (planned) return true
-    const hidden = ids((await findHiddenRoutes(req)).map((r) => r.gpx))
-    return { id: { not_in: orNone(hidden) } }
+    const routes = await findHiddenRoutes(req)
+    return {
+      and: [
+        { id: { not_in: orNone(ids(routes.map((r) => r.gpx))) } },
+        { or: [{ route: { exists: false } }, { route: { not_in: orNone(ids(routes)) } }] },
+      ],
+    }
   }
   const visible = await findRoutes(req, publicRoute)
   if (planned) visible.push(...(await findRoutes(req, { and: [hiddenStatus, unrestricted] }, true)))
-  return {
-    and: [unrestricted, { id: { in: orNone(ids(visible.map((r) => r.gpx))) } }],
-  }
+  return { and: [unrestricted, { id: { in: orNone(ids(visible.map((r) => r.gpx))) } }] }
 }
 
 /** Hides waypoints whose linked routes are all planned or not viable. */
@@ -81,12 +84,7 @@ export const readWaypoints: Access = async ({ req }): Promise<boolean | Where> =
     const hidden = new Set(ids(await findHiddenRoutes(req)))
     if (hidden.size) {
       const where: Where = { routes: { in: [...hidden] } }
-      const query = {
-        collection: 'waypoints',
-        where,
-        depth: 0,
-        pagination: false,
-      } as const
+      const query = { collection: 'waypoints', where, depth: 0, pagination: false } as const
       const linked = [
         ...(await req.payload.find(query)).docs,
         ...(await req.payload.find({ ...query, draft: true })).docs,
@@ -125,11 +123,7 @@ export const readItineraries: Access = async (args): Promise<boolean | Where> =>
   const waypointAccess = await readWaypoints(args)
   if (waypointAccess === false) return false
   if (waypointAccess !== true) {
-    const find = {
-      collection: 'waypoints',
-      depth: 0,
-      pagination: false,
-    } as const
+    const find = { collection: 'waypoints', depth: 0, pagination: false } as const
     const visible = new Set(ids((await req.payload.find({ ...find, where: waypointAccess })).docs))
     const concealed = ids((await req.payload.find(find)).docs).filter((id) => !visible.has(id))
     if (concealed.length) {

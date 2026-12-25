@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { readItineraries } from '../../src/access/routes'
+import { readGpxFiles, readItineraries } from '../../src/access/routes'
 import { stableUuid } from '../../src/fields/uuid'
 import {
   assignStopIds,
@@ -169,5 +169,19 @@ describe('itinerary access', () => {
   it('shows them to people who can see planned routes', async () => {
     expect(await visibleTo({ role: 'editor', positions: ['eb'] })).toEqual([100, 101, 102, 103, 104])
     expect(await visibleTo({ role: 'member', positions: ['explo-team'] })).toEqual([100, 101, 102, 104])
+  })
+})
+
+describe('gpx file access', () => {
+  it('hides a file linked to a hidden route from editors without a position', async () => {
+    const payload = {
+      find: async ({ collection, where }: Doc) => ({
+        docs: db[collection].filter((d) => !where || matches(d, where)),
+      }),
+    }
+    const user = { role: 'editor' }
+    const access = (await readGpxFiles({ req: { user, payload } } as never)) as Doc
+    const files = [{ id: 1, route: 1 }, { id: 2, route: 2 }, { id: 3 }]
+    expect(files.filter((f) => matches(f, access)).map((f) => f.id)).toEqual([1, 3])
   })
 })

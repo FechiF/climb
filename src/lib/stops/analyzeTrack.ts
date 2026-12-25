@@ -45,8 +45,10 @@ function campReason(confidence: CampConfidence | null, rules: StopRules) {
   )
 }
 
-export function analyzeTrack(segments: TrackPoint[][], options: AnalyzeOptions): AnalyzedStop[] {
-  const { waypoints, matchDistanceM, objective, rules = DEFAULT_STOP_RULES } = options
+/** A detected stop as day, local time and place. Holds no timestamps. */
+export type RawStop = { lng: number; lat: number; actual: StopTimes }
+
+export function toRawStops(segments: TrackPoint[][], options: DetectionOptions): RawStop[] {
   const times = segments.flatMap((s) => timedPoints(s).map((p) => p.time))
   if (!times.length) return []
   const firstDay = dayIndex(times.reduce((a, b) => Math.min(a, b)))
@@ -60,17 +62,32 @@ export function analyzeTrack(segments: TrackPoint[][], options: AnalyzeOptions):
       departureDay: to.day,
       departureTime: to.time,
     }
+    return { lng, lat, actual }
+  })
+}
+
+/** Matches and classifies, so it can be re-run when waypoints or rules change. */
+export function describeStops(
+  stops: RawStop[],
+  options: Omit<AnalyzeOptions, keyof DetectionOptions>,
+): AnalyzedStop[] {
+  const { waypoints, matchDistanceM, objective, rules = DEFAULT_STOP_RULES } = options
+  return stops.map(({ lng, lat, actual }) => {
     // From the saved (minute) values, so reclassifying later gives the same answer.
     const durationMin = stopDurationMin(actual)!
-    const [h, m] = from.time.split(':').map(Number)
-    const match = matchWaypoint({ lng, lat }, waypoints, matchDistanceM)
+    const [h, m] = actual.arrivalTime!.split(':').map(Number)
+    const isCampLength = durationMin >= rules.campMinMin
+    const match = matchWaypoint({ lng, lat }, waypoints, matchDistanceM, isCampLength)
     const { type, basis, campConfidence } = classifyStop(
       {
         durationMin,
         arrivalMinute: h * 60 + m,
         objective,
-        // Uncertain candidates never influence the stop type.
-        waypointTypes: match.status === 'matched' ? [match.candidates[0].waypoint.type] : [],
+        // Ambiguous candidates never influence the stop type.
+        waypointTypes:
+          match.status === 'matched'
+            ? [...match.candidates, ...match.alsoNearby].map((c) => c.waypoint.type)
+            : [],
       },
       rules,
     )
@@ -87,6 +104,9 @@ export function analyzeTrack(segments: TrackPoint[][], options: AnalyzeOptions):
     }
   })
 }
+
+export const analyzeTrack = (segments: TrackPoint[][], options: AnalyzeOptions): AnalyzedStop[] =>
+  describeStops(toRawStops(segments, options), options)
 
 /** Rows for an itinerary. Actual-stop UUIDs are assigned by the `prepareStops` hook. */
 export const toItineraryStops = (stops: AnalyzedStop[]): ItineraryStop[] =>

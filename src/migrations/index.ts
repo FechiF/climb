@@ -14,6 +14,7 @@ import * as migration_20261224_051252_redirect_no_media from './20261224_051252_
 import * as migration_20261224_054120_phase4_backfill from './20261224_054120_phase4_backfill';
 import * as migration_20261224_075238_itinerary_v2 from './20261224_075238_itinerary_v2';
 import * as migration_20261224_094953_itinerary_backfill from './20261224_094953_itinerary_backfill';
+import * as migration_20261224_152001_estimator from './20261224_152001_estimator';
 
 export const migrations = [
   {
@@ -94,6 +95,11 @@ export const migrations = [
   {
     up: migration_20261224_094953_itinerary_backfill.up,
     down: migration_20261224_094953_itinerary_backfill.down,
-    name: '20261224_094953_itinerary_backfill'
+    name: '20261224_094953_itinerary_backfill',
+  },
+  {
+    up: migration_20261224_152001_estimator.up,
+    down: migration_20261224_152001_estimator.down,
+    name: '20261224_152001_estimator'
   },
 ];

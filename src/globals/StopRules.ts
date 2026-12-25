@@ -45,5 +45,21 @@ export const StopRules: GlobalConfig = {
     numberField('nightStartHour', 'Night starts (hour, 0–23)', 'Philippine time.'),
     numberField('nightEndHour', 'Night ends (hour, 0–23)'),
     numberField('minNightOverlapMin', 'Night minutes needed for high camp confidence'),
+    numberField(
+      'stopRadiusM',
+      'Stop radius (metres)',
+      'Stop radius and minimum time apply to GPX files uploaded after a change.',
+    ),
+    numberField('minStopMin', 'Shortest stop to detect (minutes)'),
+    numberField('matchDistanceM', 'Waypoint match distance (metres)'),
+    {
+      name: 'estimateFormula',
+      type: 'select',
+      label: 'Travel time formula',
+      required: true,
+      defaultValue: 'naismith',
+      options: ['naismith', 'tobler'],
+    },
+    numberField('paceFactor', 'Group pace factor', 'Above 1 is slower. Applies to the formula.'),
   ],
 }

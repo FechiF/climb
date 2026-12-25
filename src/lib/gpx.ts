@@ -8,7 +8,8 @@ const SMOOTH_RADIUS = 2 // moving average over +/- 2 samples
 const GAIN_THRESHOLD_M = 3 // ignore elevation jitter smaller than this
 const MAX_POINTS = 100_000
 
-type RawPoint = { lat: number; lon: number; ele: number | null }
+/** `time` (epoch ms) is read for stop timing only and is never part of the processed track. */
+type RawPoint = { lat: number; lon: number; ele: number | null; time?: number | null }
 
 export type ProcessedTrack = {
   track: { type: 'MultiLineString'; coordinates: number[][][] }
@@ -43,7 +44,7 @@ function haversine(a: RawPoint, b: RawPoint): number {
   return 2 * 6_371_008.8 * Math.asin(Math.sqrt(h))
 }
 
-function parseSegments(xml: string): RawPoint[][] {
+export function parseSegments(xml: string): RawPoint[][] {
   if (/<!DOCTYPE/i.test(xml)) throw new Error('GPX files with a DOCTYPE are not accepted.')
   const gpx = new XMLParser({
     ignoreAttributes: false,
@@ -66,7 +67,13 @@ function parseSegments(xml: string): RawPoint[][] {
           throw new Error('GPX contains an invalid coordinate.')
         }
         const ele = p.ele === undefined || p.ele === '' ? NaN : Number(p.ele)
-        return { lat, lon, ele: Number.isFinite(ele) ? ele : null }
+        const time = Date.parse(String(p.time ?? ''))
+        return {
+          lat,
+          lon,
+          ele: Number.isFinite(ele) ? ele : null,
+          time: Number.isFinite(time) ? time : null,
+        }
       }),
     )
     .filter((s) => s.length > 1)

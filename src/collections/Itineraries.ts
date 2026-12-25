@@ -1,4 +1,4 @@
-import type { CollectionConfig, Field } from 'payload'
+import type { CollectionConfig, Field, Where } from 'payload'
 import { isEditor } from '@/access'
 import {
   deleteItineraries,
@@ -9,6 +9,8 @@ import {
 import { restrictedField } from '@/fields'
 import { guardItinerary } from '@/hooks/guardItinerary'
 import { prepareStops } from '@/hooks/prepareStops'
+import { fillStopsFromGpx } from '@/hooks/fillStopsFromGpx'
+import { estimateEntries } from '@/hooks/estimateEntries'
 import { planEntriesOnly, timeWarnings, TIME_PATTERN } from '@/lib/stops/itinerary'
 
 const day = (name: string, label: string): Field => ({ name, type: 'number', label, min: 1 })
@@ -45,7 +47,10 @@ export const Itineraries: CollectionConfig = {
     delete: deleteItineraries,
   },
   versions: { drafts: true, maxPerDoc: 20 },
-  hooks: { beforeValidate: [guardItinerary], beforeChange: [prepareStops] },
+  hooks: {
+    beforeValidate: [guardItinerary],
+    beforeChange: [fillStopsFromGpx, prepareStops, estimateEntries],
+  },
   fields: [
     { name: 'title', type: 'text', required: true },
     { name: 'route', type: 'relationship', relationTo: 'routes', required: true, index: true },
@@ -57,6 +62,29 @@ export const Itineraries: CollectionConfig = {
       hooks: { beforeDuplicate: [() => null] },
     },
     restrictedField,
+    {
+      name: 'gpx',
+      type: 'relationship',
+      relationTo: 'gpx-files',
+      label: 'Recorded GPX of this climb',
+      filterOptions: ({ data }) => {
+        if (!data?.route) return false
+
+        const where: Where = {
+          and: [{ route: { equals: data.route } }, { kind: { equals: 'recorded' } }],
+        }
+
+        return where
+      },
+      hooks: { beforeDuplicate: [() => null] },
+    },
+    {
+      name: 'fillStopsFromGpx',
+      type: 'checkbox',
+      virtual: true,
+      label: 'Replace recorded stops from this GPX on save',
+      admin: { readOnly: false, condition: (data) => Boolean(data?.gpx) },
+    },
     {
       name: 'entries',
       type: 'array',

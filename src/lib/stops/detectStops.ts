@@ -22,12 +22,20 @@ export function timedPoints(segment: TrackPoint[]): Timed[] {
   })
 }
 
+/**
+ * One list in time order. A device pause that starts a new segment is then a stop
+ * if recording resumes within the stop radius.
+ */
+export function joinSegments(segments: TrackPoint[][]): Timed[] {
+  const parts = segments.map(timedPoints).filter((s) => s.length)
+  return timedPoints(parts.sort((a, b) => a[0].time - b[0].time).flat())
+}
+
 const mean = (values: number[]) => values.reduce((a, b) => a + b, 0) / values.length
 
 /**
  * A stop is a run of points within `radiusM` of its first point, lasting at least
- * `minDurationMin`. A single stray point is ignored. Stops never overlap and are
- * never inferred across the gap between two track segments.
+ * `minDurationMin`. A single stray point is ignored. Stops never overlap.
  */
 export function detectStops(segments: TrackPoint[][], options: DetectionOptions): DetectedStop[] {
   const { radiusM, minDurationMin } = options
@@ -35,8 +43,8 @@ export function detectStops(segments: TrackPoint[][], options: DetectionOptions)
     throw new RangeError('radiusM and minDurationMin must be above zero.')
   }
   const stops: DetectedStop[] = []
-  for (const segment of segments) {
-    const points = timedPoints(segment)
+  const points = joinSegments(segments)
+  {
     let i = 0
     while (i < points.length) {
       const anchor = points[i]

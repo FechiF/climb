@@ -9,7 +9,7 @@ import { setRecordedAt } from './recordedAt'
 import { CLIMB_OBJECTIVES } from '@/lib/stops/objectives'
 
 /** Computed by the hook only; values sent by API clients are discarded. */
-const derived = (name: 'track' | 'profile' | 'stats'): Field => ({
+const derived = (name: 'track' | 'profile' | 'stats' | 'timing'): Field => ({
   name,
   type: 'json',
   access: { create: () => false, update: () => false },
@@ -50,7 +50,15 @@ export const GpxFiles: CollectionConfig = {
     },
     { name: 'recordedOn', type: 'date', admin: { description: 'Blank if unknown.' } },
     { name: 'recordedBy', type: 'text' },
+    {
+      name: 'route',
+      type: 'relationship',
+      relationTo: 'routes',
+      index: true,
+      admin: { description: 'Route walked. Used for stop filling and travel-time history.' },
+    },
     restrictedField,
+    derived('timing'),
     derived('stats'),
     derived('track'),
     derived('profile'),

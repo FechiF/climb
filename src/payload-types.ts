@@ -655,9 +655,22 @@ export interface GpxFile {
   recordedOn?: string | null;
   recordedBy?: string | null;
   /**
+   * Route walked. Used for stop filling and travel-time history.
+   */
+  route?: (number | null) | Route;
+  /**
    * Visible to editors and admins only.
    */
   restricted?: boolean | null;
+  timing?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   stats?:
     | {
         [k: string]: unknown;
@@ -792,6 +805,8 @@ export interface Itinerary {
    * Visible to editors and admins only.
    */
   restricted?: boolean | null;
+  gpx?: (number | null) | GpxFile;
+  fillStopsFromGpx?: boolean | null;
   /**
    * The timeline, in order. Use 24-hour times (13:30).
    */
@@ -1795,6 +1810,8 @@ export interface ItinerariesSelect<T extends boolean = true> {
   route?: T;
   startDate?: T;
   restricted?: T;
+  gpx?: T;
+  fillStopsFromGpx?: T;
   entries?:
     | T
     | {
@@ -1915,7 +1932,9 @@ export interface GpxFilesSelect<T extends boolean = true> {
   objective?: T;
   recordedOn?: T;
   recordedBy?: T;
+  route?: T;
   restricted?: T;
+  timing?: T;
   stats?: T;
   track?: T;
   profile?: T;
@@ -2571,6 +2590,17 @@ export interface StopRule {
   nightStartHour: number;
   nightEndHour: number;
   minNightOverlapMin: number;
+  /**
+   * Stop radius and minimum time apply to GPX files uploaded after a change.
+   */
+  stopRadiusM: number;
+  minStopMin: number;
+  matchDistanceM: number;
+  estimateFormula: 'naismith' | 'tobler';
+  /**
+   * Above 1 is slower. Applies to the formula.
+   */
+  paceFactor: number;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -2632,6 +2662,11 @@ export interface StopRulesSelect<T extends boolean = true> {
   nightStartHour?: T;
   nightEndHour?: T;
   minNightOverlapMin?: T;
+  stopRadiusM?: T;
+  minStopMin?: T;
+  matchDistanceM?: T;
+  estimateFormula?: T;
+  paceFactor?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
