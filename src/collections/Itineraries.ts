@@ -1,4 +1,4 @@
-import type { CollectionConfig, Field, Where } from 'payload'
+import type { CollectionConfig, Field, FilterOptions, Where } from 'payload'
 import { isEditor } from '@/access'
 import {
   deleteItineraries,
@@ -12,7 +12,7 @@ import { prepareStops } from '@/hooks/prepareStops'
 import { fillStopsFromGpx } from '@/hooks/fillStopsFromGpx'
 import { estimateEntries } from '@/hooks/estimateEntries'
 import { itineraryComparison } from '@/endpoints/comparison'
-import { planEntriesOnly, timeWarnings, TIME_PATTERN } from '@/lib/stops/itinerary'
+import { planEntriesOnly, timeWarnings, TIME_PATTERN, relationId } from '@/lib/stops/itinerary'
 
 const day = (name: string, label: string): Field => ({ name, type: 'number', label, min: 1 })
 
@@ -35,6 +35,23 @@ const timeFields = (): Field[] => [
 ]
 
 const computed = { readOnly: true }
+
+/** Waypoints of the chosen route and of side trips that branch from it. */
+const routeWaypoints: FilterOptions = async ({ data, req }) => {
+  const routeId = relationId(data?.route)
+  if (!routeId) return false
+
+  const { docs } = await req.payload.find({
+    collection: 'routes',
+    where: { branchesFrom: { in: [routeId] } },
+    depth: 0,
+    pagination: false,
+    overrideAccess: false,
+    user: req.user,
+    req,
+  })
+  return { routes: { in: [routeId, ...docs.map((r) => r.id)] } }
+}
 
 export const Itineraries: CollectionConfig = {
   slug: 'itineraries',
@@ -120,7 +137,12 @@ export const Itineraries: CollectionConfig = {
         {
           type: 'row',
           fields: [
-            { name: 'waypoint', type: 'relationship', relationTo: 'waypoints' },
+            {
+              name: 'waypoint',
+              type: 'relationship',
+              relationTo: 'waypoints',
+              filterOptions: routeWaypoints,
+            },
             {
               name: 'placeName',
               type: 'text',
@@ -130,10 +152,7 @@ export const Itineraries: CollectionConfig = {
         },
         { name: 'waypointUuid', type: 'text', index: true, admin: computed },
         { name: 'notes', type: 'textarea' },
-        {
-          type: 'row',
-          fields: [day('actualDay', 'Actual day'), time('actualTime', 'Actual time')],
-        },
+
         {
           name: 'estimate',
           type: 'group',

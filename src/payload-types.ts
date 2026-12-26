@@ -806,8 +806,6 @@ export interface Itinerary {
         placeName?: string | null;
         waypointUuid?: string | null;
         notes?: string | null;
-        actualDay?: number | null;
-        actualTime?: string | null;
         estimate?: {
           travelMin?: number | null;
         };
@@ -1795,8 +1793,6 @@ export interface ItinerariesSelect<T extends boolean = true> {
         placeName?: T;
         waypointUuid?: T;
         notes?: T;
-        actualDay?: T;
-        actualTime?: T;
         estimate?:
           | T
           | {

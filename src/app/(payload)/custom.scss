@@ -1,0 +1,54 @@
+:root {
+  /* Brand colors */
+  --brand-burgundy: #360908;
+  --brand-orange: #ed5d34;
+  --brand-light-orange: #f06f4d;
+  --brand-beige: #f2f3ee;
+  --brand-dark-beige: #e7e7e3;
+  --brand-white: #fff;
+  --theme-elevation: var(--brand-burgundy);
+}
+
+.template-default {
+  background-color: var(--brand-white);
+  color: var(--brand-burgundy);
+}
+.btn {
+  background-color: var(--brand-orange);
+  color: var(--brand-white);
+}
+html,
+html[data-theme='light'] {
+  --theme-bg: var(--brand-white);
+  --theme-text: var(--brand-burgundy);
+  --theme-input-bg: #deddd6;
+  --theme-overlay: var(--brand-orange);
+  --lightningcss-light: #e9e8e2;
+  --lightningcss-dark: #827a73;
+
+  color-scheme: light;
+}
+
+html[data-theme='dark'] {
+  --theme-bg: #210807;
+  --theme-text: var(--brand-beige);
+  --theme-input-bg: #59302a;
+  --theme-overlay: var(--brand-orange);
+  --lightningcss-light: #c2aaa1;
+  --lightningcss-dark: #49201b;
+
+  color-scheme: dark;
+
+  .template-default {
+    background-color: var(--brand-burgundy);
+    color: var(--brand-beige);
+  }
+
+  .collapsible__toggle-wrap {
+    background-color: var(--brand-burgundy);
+  }
+}
+
+body {
+  min-height: 100vh;
+}
