@@ -52,7 +52,7 @@ export function ClimbInfo({ pack }: { pack: RoutePack }) {
       </ul>
 
       <p className="rounded border p-2 text-sm">
-        Not in this saved copy: itinerary, emergency contacts, directory, offline basemap. Bring them
+        Not in this saved copy: itinerary, emergency contacts, directory. Bring them
         separately.
       </p>
       {pack.track && (

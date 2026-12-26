@@ -5,6 +5,7 @@ import { useQueryStates } from 'nuqs'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createMapController, type MapProblem } from '../core/controller'
 import type { RoutePack } from '../data/schema'
+import type { LocalMaps } from '../offline/mapManifest'
 import { createCursorStore } from '../state/cursorStore'
 import { MAP_VIEWS, mapParams } from '../state/params'
 import { LayerSheet } from './LayerSheet'
@@ -29,12 +30,14 @@ function notices({ route, trackKind, track, waypoints }: RoutePack) {
 
 export type ClimbMapProps = {
   pack: RoutePack
-  offline?: boolean
+  /** Set on the offline page. null means no saved map files. */
+  offlineMaps?: LocalMaps | null
   /** Called when the map has loaded, or has failed to. */
   onSettled?(): void
 }
 
-export function ClimbMap({ pack, offline = false, onSettled }: ClimbMapProps) {
+export function ClimbMap({ pack, offlineMaps, onSettled }: ClimbMapProps) {
+  const blank = offlineMaps === null
   // A ref, so a new callback does not rebuild the map.
   const settled = useRef(onSettled)
   settled.current = onSettled
@@ -59,7 +62,7 @@ export function ClimbMap({ pack, offline = false, onSettled }: ClimbMapProps) {
             settled.current?.()
           },
         },
-        { offline },
+        { offlineMaps },
       )
       controller.current = created
       return () => {
@@ -71,18 +74,18 @@ export function ClimbMap({ pack, offline = false, onSettled }: ClimbMapProps) {
       setProblem('map')
       settled.current?.()
     }
-  }, [pack, offline])
+  }, [pack, offlineMaps])
 
   // Declared after the effect above, so the controller exists.
   useEffect(() => {
     controller.current?.setView(view)
-  }, [view, pack])
+  }, [view, pack, offlineMaps])
   useEffect(() => {
     controller.current?.setLayers(layers)
-  }, [layers, pack])
+  }, [layers, pack, offlineMaps])
   useEffect(() => {
     controller.current?.setSegment(from, to)
-  }, [from, to, pack])
+  }, [from, to, pack, offlineMaps])
   useEffect(
     () => cursor.subscribe(() => controller.current?.showCursor(cursor.get())),
     [cursor],
@@ -102,7 +105,7 @@ export function ClimbMap({ pack, offline = false, onSettled }: ClimbMapProps) {
             : 'Some of the map could not load. Check your connection and reload.'}
         </p>
       )}
-      {!offline && (
+      {!blank && (
         <div role="group" aria-label="Map view" className="flex gap-2 px-4 pb-2">
           {MAP_VIEWS.map((option) => (
             <button
@@ -119,7 +122,7 @@ export function ClimbMap({ pack, offline = false, onSettled }: ClimbMapProps) {
       )}
       <LayerSheet
         view={view}
-        offline={offline}
+        offline={blank}
         layers={layers}
         onChange={(next) => setParams({ layers: next })}
       />

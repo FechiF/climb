@@ -737,7 +737,6 @@ export interface Waypoint {
    * @maxItems 2
    */
   location: [number, number];
-  mountain?: (number | null) | Mountain;
   /**
    * Link every waypoint seen on a planned route, so it stays hidden too.
    */
@@ -1840,7 +1839,6 @@ export interface WaypointsSelect<T extends boolean = true> {
   uuid?: T;
   type?: T;
   location?: T;
-  mountain?: T;
   routes?: T;
   photos?: T;
   mainPhoto?: T;

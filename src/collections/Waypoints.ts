@@ -59,7 +59,6 @@ export const Waypoints: CollectionConfig = {
       },
       admin: { description: 'Leave blank to read it from a geotagged photo.' },
     },
-    { name: 'mountain', type: 'relationship', relationTo: 'mountains', index: true },
     {
       name: 'routes',
       type: 'relationship',

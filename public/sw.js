@@ -10,7 +10,7 @@ function strategy(method, mode, url, origin) {
   if (path === '/offline' && mode === 'navigate') {
     return url.searchParams.has('save') ? 'network-first' : 'cache-first'
   }
-  if (path.startsWith('/_next/static/') || path === '/manifest.webmanifest' || path.startsWith('/icons/')) {
+  if (path.startsWith('/_next/static/') || path === '/manifest.webmanifest' || path.startsWith('/icons/') || path.startsWith('/map-assets/')) {
     return 'cache-first'
   }
   if (mode === 'navigate' && !/^\/(admin|api)(\/|$)/.test(path)) return 'fallback'

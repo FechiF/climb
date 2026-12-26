@@ -1,5 +1,5 @@
 import type { Map } from 'maplibre-gl'
-import { DEM_MAXZOOM, registerProtocols } from '../core/protocols'
+import { DEM_MAXZOOM, type Dem } from '../core/protocols'
 import type { MapView } from '../state/params'
 
 const HILLSHADE = 'climb-hillshade'
@@ -9,8 +9,7 @@ const DEM_SHADE = 'climb-dem-shade'
 const DEM_3D = 'climb-dem-3d'
 const CONTOURS = 'climb-contour-source'
 
-export function addTerrain(map: Map) {
-  const dem = registerProtocols()
+export function addTerrain(map: Map, dem: Dem) {
   const raster = {
     type: 'raster-dem' as const,
     tiles: [dem.sharedDemProtocolUrl],

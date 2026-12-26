@@ -8,12 +8,16 @@ import { createSelection } from '../layers/selection'
 import { addTerrain, applyTerrainLayers, applyView } from '../layers/terrain'
 import { createWaypointLayer } from '../layers/waypoints'
 import { MAP_LAYERS, type MapView } from '../state/params'
-import { registerProtocols } from './protocols'
+import type { LocalMaps } from '../offline/mapManifest'
+import { openLocalMaps, registerProtocols } from './protocols'
 
 export type MapProblem = 'map' | 'basemap'
 type Events = { onReady?(): void; onError(problem: MapProblem): void }
-/** Offline: a plain background instead of the basemap and terrain, so nothing needs a network. */
-type Options = { offline?: boolean }
+/**
+ * offlineMaps: undefined = online map. null = offline without saved map files
+ * (plain background). Otherwise the saved basemap and terrain are used.
+ */
+type Options = { offlineMaps?: LocalMaps | null }
 const BLANK_STYLE = {
   version: 8 as const,
   sources: {},
@@ -21,12 +25,16 @@ const BLANK_STYLE = {
 }
 
 /** One controller per mounted map. No module-level map state. */
-export function createMapController(container: HTMLElement, pack: RoutePack, events: Events, { offline = false }: Options = {}) {
-  registerProtocols()
+export function createMapController(container: HTMLElement, pack: RoutePack, events: Events, { offlineMaps }: Options = {}) {
+  const blank = offlineMaps === null
+  const saved = offlineMaps ? openLocalMaps(offlineMaps) : null
+  const dem = blank ? null : (saved?.dem ?? registerProtocols())
   const bounds = packBounds(pack)
   const map = new Map({
     container,
-    style: offline ? BLANK_STYLE : basemapStyle(),
+    style: blank ? BLANK_STYLE : basemapStyle(saved?.basemapUrl),
+    // Stay inside the saved area.
+    ...(offlineMaps ? { maxBounds: offlineMaps.bounds, minZoom: 10 } : {}),
     ...(bounds
       ? { bounds, fitBoundsOptions: { padding: 40, maxZoom: 15 } }
       : { center: [122, 12.5] as [number, number], zoom: 5 }),
@@ -53,17 +61,17 @@ export function createMapController(container: HTMLElement, pack: RoutePack, eve
     else if (!loaded) events.onError('map')
   })
   const applyLayers = () => {
-    if (!offline) applyTerrainLayers(map, view, visible)
+    if (!blank) applyTerrainLayers(map, view, visible)
     layers.forEach((layer) => layer.setVisible(map, visible.includes(layer.id)))
   }
 
   map.once('load', () => {
     loaded = true
-    if (!offline) addTerrain(map) // first, so the route draws above it
+    if (dem) addTerrain(map, dem) // first, so the route draws above it
     layers.forEach((layer) => layer.add(map, pack))
     selection.add()
     selection.update(...segment)
-    if (!offline) applyView(map, view)
+    if (!blank) applyView(map, view)
     applyLayers()
     events.onReady?.()
   })
@@ -73,7 +81,7 @@ export function createMapController(container: HTMLElement, pack: RoutePack, eve
       if (next === view) return
       view = next
       if (!loaded || destroyed) return
-      if (offline) return
+      if (blank) return
       applyView(map, view)
       applyLayers()
     },

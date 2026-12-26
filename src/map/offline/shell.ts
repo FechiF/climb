@@ -26,6 +26,10 @@ export async function cacheShell(urls: string[]): Promise<string[]> {
   const inPage = html.match(/\/_next\/static\/[^"'\\\s)<>]+?\.(?:m?js|css|woff2)/g) ?? []
   const all = [...new Set([...urls, ...inPage])]
 
+  // Fonts and icons the offline basemap needs.
+  const assets = await fetch('/map-assets/index.json', { cache: 'reload' })
+  if (assets.ok) all.push('/map-assets/index.json', ...((await assets.json()) as string[]))
+
   const cache = await caches.open(SHELL_CACHE)
   await cache.addAll(all)
   await cache.put(SHELL_PATH, page)

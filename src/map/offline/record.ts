@@ -8,5 +8,7 @@ export const offlineRecordSchema = z.object({
   /** Files the offline page needs, all expected in the shell cache */
   shellUrls: z.array(z.string()),
   pack: routePackSchema,
+  /** false for copies saved before Phase 4, or without a built map */
+  hasMap: z.boolean().default(false),
 })
 export type OfflineRecord = z.infer<typeof offlineRecordSchema>

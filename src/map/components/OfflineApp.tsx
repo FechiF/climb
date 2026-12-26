@@ -4,6 +4,8 @@ import { parseAsString, useQueryState } from 'nuqs'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { workerUrl } from '../core/protocols'
 import { routePackSchema, type RoutePack } from '../data/schema'
+import type { LocalMaps } from '../offline/mapManifest'
+import { downloadMaps, openMaps, removeMaps } from '../offline/mapStore'
 import { checkReadiness, type Readiness } from '../offline/readiness'
 import { cacheShell, collectShellUrls, registerWorker } from '../offline/shell'
 import { listRecords, loadRecord, removeRecord, saveRecord } from '../offline/store'
@@ -48,6 +50,9 @@ function SavedRoute({ slug }: { slug: string }) {
   const [savedAt, setSavedAt] = useState<string | null>(null)
   const [readiness, setReadiness] = useState<Readiness | null>(null)
   const [message, setMessage] = useState('Loading…')
+  const [maps, setMaps] = useState<LocalMaps | null | undefined>(undefined)
+  const [mapNote, setMapNote] = useState('')
+  const hasMap = useRef(false)
   const wantsSave = useRef(save !== null)
 
   useEffect(() => {
@@ -58,7 +63,18 @@ function SavedRoute({ slug }: { slug: string }) {
           const response = await fetch(`/offline/pack/${encodeURIComponent(slug)}`, { cache: 'no-store' })
           if (!response.ok) throw new Error(response.status === 404 ? 'Route not found, or you are not signed in.' : `Server error ${response.status}`)
           const fresh = routePackSchema.parse(await response.json())
+          try {
+            const manifest = await downloadMaps(slug, (text) => !cancelled && setMessage(text))
+            if (!manifest && !cancelled) setMapNote('No offline map has been built for this route.')
+          } catch (error) {
+            // The route information is still worth saving.
+            console.error('[offline map]', error)
+            if (!cancelled) setMapNote(`The map was not updated. ${(error as Error).message}`)
+          }
+          const opened = await openMaps(slug)
           if (!cancelled) {
+            hasMap.current = opened !== null
+            setMaps(opened)
             setMessage('Saving…')
             setPack(fresh)
           }
@@ -75,6 +91,9 @@ function SavedRoute({ slug }: { slug: string }) {
         setMessage(record ? 'The saved copy is out of date. Save it again online.' : 'This route is not saved on this device.')
         return
       }
+      const opened = await openMaps(slug)
+      if (cancelled) return
+      setMaps(opened)
       setPack(record.pack)
       setSavedAt(record.savedAt)
       setReadiness(await checkReadiness(slug))
@@ -95,7 +114,7 @@ function SavedRoute({ slug }: { slug: string }) {
       await navigator.storage?.persist?.()
       const shellUrls = await cacheShell(collectShellUrls([workerUrl()]))
       const now = new Date().toISOString()
-      await saveRecord({ slug, savedAt: now, shellUrls, pack })
+      await saveRecord({ slug, savedAt: now, shellUrls, pack, hasMap: hasMap.current })
       setSavedAt(now)
       setReadiness(await checkReadiness(slug))
       setMessage('')
@@ -108,6 +127,7 @@ function SavedRoute({ slug }: { slug: string }) {
 
   async function remove() {
     await removeRecord(slug)
+    await removeMaps(slug)
     location.assign('/offline')
   }
 
@@ -122,6 +142,8 @@ function SavedRoute({ slug }: { slug: string }) {
           {message && <p>{message}</p>}
           {readiness?.ready && <p className="font-semibold">Ready offline</p>}
           {readiness?.problems.map((p) => <p key={p}>{p}</p>)}
+          {readiness && <p>{readiness.mapSaved ? 'Offline map saved' : 'No offline map on this device'}</p>}
+          {mapNote && <p>{mapNote}</p>}
           {readiness?.ready && !readiness.persisted && (
             <p className="text-sm">The browser may delete this copy if storage runs low.</p>
           )}
@@ -140,9 +162,9 @@ function SavedRoute({ slug }: { slug: string }) {
           )}
         </div>
       </div>
-      {pack && (
+      {pack && maps !== undefined && (
         <>
-          <ClimbMapLoader pack={pack} offline onSettled={onMapSettled} />
+          <ClimbMapLoader pack={pack} offlineMaps={maps} onSettled={onMapSettled} />
           <ClimbInfo pack={pack} />
         </>
       )}
