@@ -23,7 +23,7 @@ export const Logo = (props: Props) => {
       fetchPriority={priority}
       decoding="async"
       className={clsx('max-w-[12.063rem] w-full h-[39px]', className)}
-      src="/akyat-logo-text.webp"
+      src="/akyat-logo-text.webp?v2"
     />
   )
 }
