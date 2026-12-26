@@ -1,4 +1,4 @@
-import { MAP_FILES, mapManifestSchema, type LocalMaps, type MapManifest } from './mapManifest'
+import { filesIn, mapManifestSchema, type LocalMaps, type MapManifest } from './mapManifest'
 
 const CACHE = 'climb-maps-v1'
 const base = (slug: string) => `/offline/map/${encodeURIComponent(slug)}`
@@ -6,7 +6,7 @@ const manifestKey = (slug: string) => `${base(slug)}/manifest.json`
 // The build time is part of the key, so an update never overwrites the copy in use.
 const fileKey = (m: MapManifest, file: string) => `${base(m.slug)}/${file}?built=${encodeURIComponent(m.builtAt)}`
 
-export const totalBytes = (m: MapManifest) => MAP_FILES.reduce((sum, f) => sum + m.files[f], 0)
+export const totalBytes = (m: MapManifest) => filesIn(m).reduce((sum, f) => sum + (m.files[f] ?? 0), 0)
 
 /** Returns null when no map has been built for the route. The manifest is written last. */
 export async function downloadMaps(
@@ -25,11 +25,11 @@ export async function downloadMaps(
   }
 
   const cache = await caches.open(CACHE)
-  for (const [i, file] of MAP_FILES.entries()) {
+  for (const [i, file] of filesIn(manifest).entries()) {
     const key = fileKey(manifest, file)
     const saved = await cache.match(key)
     if (saved && (await saved.blob()).size === manifest.files[file]) continue
-    onProgress(`Downloading map ${i + 1} of ${MAP_FILES.length} (${size} in total)…`)
+    onProgress(`Downloading map ${i + 1} of ${filesIn(manifest).length} (${size} in total)…`)
     const download = await fetch(`${base(slug)}/${file}`, { cache: 'no-store' })
     if (!download.ok) throw new Error(`Map download failed (${download.status})`)
     const blob = await download.blob()
@@ -38,7 +38,7 @@ export async function downloadMaps(
   }
   await cache.put(manifestKey(slug), new Response(JSON.stringify(manifest)))
 
-  const current = new Set(MAP_FILES.map((f) => fileKey(manifest, f)))
+  const current = new Set(filesIn(manifest).map((f) => fileKey(manifest, f)))
   for (const request of await cache.keys()) {
     const url = new URL(request.url)
     if (url.pathname.startsWith(`${base(slug)}/`) && url.search && !current.has(url.pathname + url.search)) {
@@ -59,13 +59,13 @@ export async function openMaps(slug: string): Promise<LocalMaps | null> {
 
   const key = `${slug}-${Date.parse(manifest.builtAt) || 0}`
   const files: File[] = []
-  for (const file of MAP_FILES) {
+  for (const file of filesIn(manifest)) {
     const hit = await cache.match(fileKey(manifest, file))
     const blob = await hit?.blob()
     if (!blob || blob.size !== manifest.files[file]) return null
     files.push(new File([blob], `climb-${key}-${file}`))
   }
-  return { key, basemap: files[0], terrain: files[1], bounds: manifest.bounds }
+  return { key, basemap: files[0], terrain: files[1], hazards: files[2], bounds: manifest.bounds }
 }
 
 export async function removeMaps(slug: string) {

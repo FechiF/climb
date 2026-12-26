@@ -8,6 +8,7 @@ import type { RoutePack } from '../data/schema'
 import type { LocalMaps } from '../offline/mapManifest'
 import { createCursorStore } from '../state/cursorStore'
 import { MAP_VIEWS, mapParams } from '../state/params'
+import { ForecastPanel } from './ForecastPanel'
 import { LayerSheet } from './LayerSheet'
 import { MapContext } from './MapContext'
 import { ProfilePanel } from './ProfilePanel'
@@ -100,7 +101,9 @@ export function ClimbMap({ pack, offlineMaps, onSettled }: ClimbMapProps) {
       </ul>
       {problem && (
         <p role="alert" className="px-4 py-2 text-sm font-semibold">
-          {problem === 'basemap'
+          {problem === 'hazards'
+            ? 'Hazard layers could not load.'
+            : problem === 'basemap'
             ? 'The basemap could not load.'
             : 'Some of the map could not load. Check your connection and reload.'}
         </p>
@@ -126,6 +129,12 @@ export function ClimbMap({ pack, offlineMaps, onSettled }: ClimbMapProps) {
         layers={layers}
         onChange={(next) => setParams({ layers: next })}
       />
+      {['landslide', 'debris', 'flood'].some((id) => layers.includes(id)) && (
+        <p className="px-4 pb-2 text-xs">
+          Hazard colours run from low (light) to high (dark): landslide orange, debris flow pink, flood
+          blue. Modelled by NOAH for land-use planning, not hiking. A blank area does not mean safe.
+        </p>
+      )}
       <div
         ref={container}
         role="region"
@@ -133,6 +142,7 @@ export function ClimbMap({ pack, offlineMaps, onSettled }: ClimbMapProps) {
         style={{ width: '100%', height: '55dvh', minHeight: 280 }}
       />
       <ProfilePanel from={from} to={to} onSelect={(a, b) => setParams({ from: a, to: b })} />
+      <ForecastPanel slug={pack.route.slug} />
     </MapContext.Provider>
   )
 }

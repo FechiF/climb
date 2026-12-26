@@ -8,6 +8,7 @@ const TYPES: Record<string, string> = {
   'manifest.json': 'application/json',
   'basemap.pmtiles': 'application/octet-stream',
   'terrain.pmtiles': 'application/octet-stream',
+  'hazards.pmtiles': 'application/octet-stream',
 }
 const DIR = process.env.MAP_EXTRACT_DIR || path.join(process.cwd(), 'data', 'map-extracts')
 

@@ -32,10 +32,20 @@ async function extract(source: string, file: string, buffer: number, maxzoom: nu
   return (await stat(target)).size
 }
 
-const files = {
+const files: Record<string, number> = {
   'basemap.pmtiles': await extract(basemapSource, 'basemap.pmtiles', 0.05, 15),
   // Wider: contours need the neighbouring terrain tiles.
   'terrain.pmtiles': await extract(terrainSource, 'terrain.pmtiles', 0.2, 12),
+}
+// Only the route's tiles are fetched from the national file, not all of it.
+try {
+  files['hazards.pmtiles'] = await extract(
+    process.env.HAZARD_SOURCE ||
+      'https://huggingface.co/datasets/bettergovph/project-noah-hazard-maps/resolve/main/PMTiles/noah_hazard_maps.pmtiles',
+    'hazards.pmtiles', 0.02, 14,
+  )
+} catch (error) {
+  console.warn('Hazard extract failed; building without it.', (error as Error).message)
 }
 // Written last: its presence means both files are complete.
 await writeFile(

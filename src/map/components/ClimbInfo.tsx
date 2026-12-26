@@ -38,6 +38,45 @@ export function ClimbInfo({ pack }: { pack: RoutePack }) {
         <p>None recorded. This does not mean the route is safe.</p>
       )}
 
+      <h2 className="text-lg font-semibold">Itinerary</h2>
+      {pack.itinerary ? (
+        <>
+          <p>
+            {pack.itinerary.title}
+            {pack.itinerary.startDate ? ` · Day 1: ${pack.itinerary.startDate.slice(0, 10)}` : ''}
+          </p>
+          <ol className="text-sm">
+            {pack.itinerary.entries.map((e, i) => (
+              <li key={i} className="py-1">
+                Day {e.day} {e.time} · {e.activity}
+                {e.place ? ` · ${e.place}` : ''}
+                {e.notes ? ` (${e.notes})` : ''}
+              </li>
+            ))}
+          </ol>
+        </>
+      ) : (
+        <p>No itinerary saved for this route.</p>
+      )}
+
+      <h2 className="text-lg font-semibold">Directory</h2>
+      {!pack.contacts?.length && <p>No contacts linked to this route’s mountains.</p>}
+      <ul>
+        {pack.contacts?.map((c, i) => (
+          <li key={i} className="py-1">
+            {c.name} ({c.category})
+            {c.phones.map((p) => (
+              <a key={p.number} className="block min-h-11 py-2 underline" href={`tel:${p.number}`}>
+                {p.number} {p.label ?? ''}
+              </a>
+            ))}
+            <span className="block text-sm opacity-70">
+              {c.address} {c.verifiedOn ? `Verified ${c.verifiedOn.slice(0, 10)}` : 'Not verified'}
+            </span>
+          </li>
+        ))}
+      </ul>
+
       <h2 className="text-lg font-semibold">Points</h2>
       <ul>
         {mapPoints(pack).map((p, i) => (
@@ -52,8 +91,7 @@ export function ClimbInfo({ pack }: { pack: RoutePack }) {
       </ul>
 
       <p className="rounded border p-2 text-sm">
-        Not in this saved copy: itinerary, emergency contacts, directory. Bring them
-        separately.
+        Crew emergency contacts are not in the app yet. Bring them separately.
       </p>
       {pack.track && (
         <button type="button" className="min-h-11 rounded border px-3" onClick={() => downloadGpx(pack)}>

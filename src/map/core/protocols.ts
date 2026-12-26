@@ -41,6 +41,12 @@ export function registerProtocols(): Dem {
   return online
 }
 
+/** Registers the saved hazard file and returns its address. */
+export function addArchive(file: File) {
+  setup().add(new PMTiles(new FileSource(file)))
+  return `pmtiles://${file.name}`
+}
+
 const local = new globalThis.Map<string, { basemapUrl: string; dem: Dem }>()
 
 export function openLocalMaps(maps: LocalMaps) {

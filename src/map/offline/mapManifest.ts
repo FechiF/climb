@@ -9,7 +9,9 @@ export const mapManifestSchema = z.object({
   builtAt: z.string(),
   /** How far the map may be panned: [[west, south], [east, north]] */
   bounds: z.tuple([lngLat, lngLat]),
-  files: z.object({ 'basemap.pmtiles': z.number().positive(), 'terrain.pmtiles': z.number().positive() }),
+  files: z.object({ 'basemap.pmtiles': z.number().positive(), 'terrain.pmtiles': z.number().positive(), 'hazards.pmtiles': z.number().positive().optional() }),
 })
 export type MapManifest = z.infer<typeof mapManifestSchema>
-export type LocalMaps = { key: string; basemap: File; terrain: File; bounds: MapManifest['bounds'] }
+export const filesIn = (m: MapManifest) =>
+  [...MAP_FILES, ...(m.files['hazards.pmtiles'] ? (['hazards.pmtiles'] as const) : [])]
+export type LocalMaps = { key: string; basemap: File; terrain: File; hazards?: File; bounds: MapManifest['bounds'] }
