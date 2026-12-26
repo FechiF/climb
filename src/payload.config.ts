@@ -24,6 +24,7 @@ import { photoMetadataPlugin } from './plugins/photo-metadata'
 import { StopRules } from './globals/StopRules'
 import { Itineraries } from './collections/Itineraries'
 import { redirectsPlugin } from '@payloadcms/plugin-redirects'
+import { HikingTimeEstimate } from './globals/HikingTimeEstimate'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -87,7 +88,7 @@ export default buildConfig({
     Users,
   ],
   cors: [getServerSideURL()].filter(Boolean),
-  globals: [Header, Footer, StopRules],
+  globals: [Header, Footer, StopRules, HikingTimeEstimate],
   plugins: [
     redirectsPlugin({
       collections: ['pages', 'posts', 'mountains', 'routes'],

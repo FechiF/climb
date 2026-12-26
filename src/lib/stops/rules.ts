@@ -15,8 +15,6 @@ export type StopRules = {
   minStopMin: number
   /** How far a stop or position may be from a waypoint or track */
   matchDistanceM: number
-  /** Multiplies formula travel times; 1 = unchanged */
-  paceFactor: number
 }
 
 export const DEFAULT_STOP_RULES: StopRules = {
@@ -30,7 +28,6 @@ export const DEFAULT_STOP_RULES: StopRules = {
   stopRadiusM: 30,
   minStopMin: 8,
   matchDistanceM: 50,
-  paceFactor: 1,
 }
 
 /** Fills anything missing (e.g. a global that was never saved) with the defaults. */
@@ -60,8 +57,8 @@ export function stopRulesError(r: StopRules): string | null {
   if (r.minNightOverlapMin <= 0 || r.minNightOverlapMin > nightLengthMin(r)) {
     return 'Night overlap must be above zero and no longer than the night itself.'
   }
-  if ([r.stopRadiusM, r.minStopMin, r.matchDistanceM, r.paceFactor].some((v) => !(v > 0))) {
-    return 'Stop radius, minimum stop time, match distance and pace factor must be above zero.'
+  if ([r.stopRadiusM, r.minStopMin, r.matchDistanceM].some((v) => !(v > 0))) {
+    return 'Stop radius, minimum stop time and match distance must be above zero.'
   }
   return null
 }

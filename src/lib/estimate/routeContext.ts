@@ -1,7 +1,8 @@
 import type { PayloadRequest, Where } from 'payload'
 import { hasRole } from '../../access'
 import { resolveStopRules } from '../stops/rules'
-import type { Formula, RouteContext, RouteLine } from './estimate'
+import { resolveHikingTime } from './hikingTime'
+import type { RouteContext, RouteLine } from './estimate'
 import type { Timing } from './timing'
 
 export type RouteWaypoint = {
@@ -35,6 +36,10 @@ export async function loadRouteContext(req: PayloadRequest, routeId: number) {
   const settings: any = await req.payload.findGlobal({ slug: 'stop-rules', req })
   const rules = resolveStopRules(settings)
 
+  const hiking = resolveHikingTime(
+    (await req.payload.findGlobal({ slug: 'hiking-time-estimate', req })) as any,
+  )
+
   const and: Where[] = [
     { kind: { equals: 'recorded' } },
     { or: [{ route: { equals: routeId } }, { id: { equals: gpxId } }] },
@@ -61,8 +66,8 @@ export async function loadRouteContext(req: PayloadRequest, routeId: number) {
       const timing = d.timing as Timing | null
       return timing ? [timing.line] : []
     }),
-    formula: (settings?.estimateFormula as Formula) || 'naismith',
-    paceFactor: rules.paceFactor,
+    formula: hiking.estimateFormula,
+    paceFactor: hiking.paceFactor,
     matchDistanceM: rules.matchDistanceM,
   }
   return { context, rules, waypoints: found.docs as unknown as RouteWaypoint[] }

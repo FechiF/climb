@@ -1,11 +1,11 @@
 import { APIError, type Field, type GlobalConfig } from 'payload'
-import { isAdmin } from '../access'
+import { isAdmin } from '@/access'
 import {
   DEFAULT_STOP_RULES,
   resolveStopRules,
   stopRulesError,
   type StopRules as Rules,
-} from '../lib/stops/rules'
+} from '@/lib/stops/rules'
 
 const numberField = (name: keyof Rules, label: string, description?: string): Field => ({
   name,
@@ -52,14 +52,5 @@ export const StopRules: GlobalConfig = {
     ),
     numberField('minStopMin', 'Shortest stop to detect (minutes)'),
     numberField('matchDistanceM', 'Waypoint match distance (metres)'),
-    {
-      name: 'estimateFormula',
-      type: 'select',
-      label: 'Travel time formula',
-      required: true,
-      defaultValue: 'naismith',
-      options: ['naismith', 'tobler'],
-    },
-    numberField('paceFactor', 'Group pace factor', 'Above 1 is slower. Applies to the formula.'),
   ],
 }

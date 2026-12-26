@@ -132,11 +132,13 @@ export interface Config {
     header: Header;
     footer: Footer;
     'stop-rules': StopRule;
+    'hiking-time-estimate': HikingTimeEstimate;
   };
   globalsSelect: {
     header: HeaderSelect<false> | HeaderSelect<true>;
     footer: FooterSelect<false> | FooterSelect<true>;
     'stop-rules': StopRulesSelect<false> | StopRulesSelect<true>;
+    'hiking-time-estimate': HikingTimeEstimateSelect<false> | HikingTimeEstimateSelect<true>;
   };
   locale: null;
   widgets: {
@@ -2565,9 +2567,18 @@ export interface StopRule {
   stopRadiusM: number;
   minStopMin: number;
   matchDistanceM: number;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "hiking-time-estimate".
+ */
+export interface HikingTimeEstimate {
+  id: number;
   estimateFormula: 'naismith' | 'tobler';
   /**
-   * Above 1 is slower. Applies to the formula.
+   * Above 1 is slower. Applies to the formula only.
    */
   paceFactor: number;
   updatedAt?: string | null;
@@ -2634,6 +2645,15 @@ export interface StopRulesSelect<T extends boolean = true> {
   stopRadiusM?: T;
   minStopMin?: T;
   matchDistanceM?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "hiking-time-estimate_select".
+ */
+export interface HikingTimeEstimateSelect<T extends boolean = true> {
   estimateFormula?: T;
   paceFactor?: T;
   updatedAt?: T;

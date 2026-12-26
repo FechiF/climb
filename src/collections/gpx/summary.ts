@@ -3,17 +3,12 @@ import { gpx } from '@tmcw/togeojson'
 import { DOMParser } from '@xmldom/xmldom'
 import { APIError, type CollectionBeforeChangeHook, type Field } from 'payload'
 import { elevationMetrics } from './elevation'
+import { metresBetween } from '@/lib/geo'
 import type { Geometry, Position } from 'geojson'
 
 export type LngLat = [number, number]
 
-export function metresBetween([lng1, lat1]: number[], [lng2, lat2]: number[]): number {
-  const rad = Math.PI / 180
-  const a =
-    Math.sin(((lat2 - lat1) * rad) / 2) ** 2 +
-    Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(((lng2 - lng1) * rad) / 2) ** 2
-  return 12_742_000 * Math.asin(Math.sqrt(a))
-}
+export { metresBetween }
 
 /** Start, end and horizontal length of the tracks (or routes) in a GPX file. */
 export function summarizeGpx(xml: string) {

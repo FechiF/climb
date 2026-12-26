@@ -1,7 +1,8 @@
 /** Pure travel-time estimates. No Payload imports. */
-import { metresBetween } from '../../collections/gpx/summary'
+import { metresBetween } from '../geo'
+import type { Formula } from './hikingTime'
 
-export type Formula = 'naismith' | 'tobler'
+export type { Formula }
 
 /** Parallel arrays, one entry per point, cumulative from the route start. */
 export type RouteLine = {

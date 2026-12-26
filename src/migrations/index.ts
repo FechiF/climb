@@ -17,6 +17,8 @@ import * as migration_20261224_094953_itinerary_backfill from './20261224_094953
 import * as migration_20261224_152001_estimator from './20261224_152001_estimator';
 import * as migration_20261225_075535_remove_admin_area_from_mountain from './20261225_075535_remove_admin_area_from_mountain';
 import * as migration_20261225_200444_remove_waypoint_mountain from './20261225_200444_remove_waypoint_mountain';
+import * as migration_20261226_082430_central_hiking_formula from './20261226_082430_central_hiking_formula';
+import * as migration_20261226_082807_central_hiking_formula from './20261226_082807_central_hiking_formula';
 
 export const migrations = [
   {
@@ -112,6 +114,16 @@ export const migrations = [
   {
     up: migration_20261225_200444_remove_waypoint_mountain.up,
     down: migration_20261225_200444_remove_waypoint_mountain.down,
-    name: '20261225_200444_remove_waypoint_mountain'
+    name: '20261225_200444_remove_waypoint_mountain',
+  },
+  {
+    up: migration_20261226_082430_central_hiking_formula.up,
+    down: migration_20261226_082430_central_hiking_formula.down,
+    name: '20261226_082430_central_hiking_formula',
+  },
+  {
+    up: migration_20261226_082807_central_hiking_formula.up,
+    down: migration_20261226_082807_central_hiking_formula.down,
+    name: '20261226_082807_central_hiking_formula'
   },
 ];
